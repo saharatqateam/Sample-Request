@@ -442,9 +442,9 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
         </section>
 
         <section class="card">
-          <div class="card-h"><span class="step">4</span><h2>ผู้เบิก</h2><span class="tag req">จำเป็น</span><span class="right">ระบบจำไว้ให้ครั้งหน้า</span></div>
+          <div class="card-h"><span class="step">4</span><h2>ผู้เบิก</h2><span class="tag req">จำเป็น</span></div>
           <div class="fields req-grid">
-            <div class="f" id="fRequester"><label>ชื่อผู้เบิก <b>*</b></label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล" autocomplete="name"></div>
+            <div class="f" id="fRequester"><label>ชื่อผู้เบิก <b>*</b></label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล" autocomplete="off"></div>
             <div class="f"><label>แผนก / บริษัท</label><input class="in" name="requesterDept" placeholder="เช่น ฝ่ายขาย"></div>
             <div class="f"><label>วันที่</label><input class="in" type="date" name="docDate"></div>
           </div>
@@ -489,7 +489,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 
         <details class="card more" data-more>
           <summary><span class="step">8</span><h2>ผู้ลงนาม</h2><span class="filled"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <p class="hint more-hint">เว้นว่างไว้เพื่อเซ็นด้วยมือได้ · ระบบจำชื่อไว้ให้ครั้งหน้า</p>
+          <p class="hint more-hint">เว้นว่างไว้เพื่อเซ็นด้วยมือได้</p>
           <div class="fields three">
             <div class="f"><label>ผู้อนุมัติเบิกสินค้า (ฝ่ายขาย)</label><input class="in" name="approver"></div>
             <div class="f"><label>ผู้จัดเตรียมสินค้า (คลังสินค้า)</label><input class="in" name="preparer"></div>
@@ -666,7 +666,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (next) next.focus();
   });
   F().customerName.addEventListener('change', fillRecipient);
-  loadProfile();
+  clearProfile();
   renderRecipients();
 
   run('getInitData').then(d => {
@@ -856,18 +856,10 @@ function savePurpose(p) {
   renderPurposes();
 }
 
-/* ---------- จำข้อมูลที่กรอกบ่อย (เก็บในเครื่องนี้เท่านั้น) ---------- */
-const PROFILE_KEYS = ['requesterName', 'requesterDept', 'approver', 'preparer', 'issuer'];
-function loadProfile() {
-  try {
-    const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
-    PROFILE_KEYS.forEach(k => { if (p[k] && !F()[k].value) F()[k].value = p[k]; });
-    updateMoreBadges();
-  } catch (e) { /* ignore */ }
-}
-function saveProfile(d) {
-  const p = {}; PROFILE_KEYS.forEach(k => p[k] = d[k] || '');
-  try { localStorage.setItem('sr_profile', JSON.stringify(p)); } catch (e) { /* ignore */ }
+/* ---------- ชื่อผู้เบิก / ผู้ลงนาม: ไม่จำไว้ ให้พิมพ์เองทุกครั้ง ---------- */
+function clearProfile() {
+  try { localStorage.removeItem('sr_profile'); } catch (e) { /* ignore */ } // ลบข้อมูลที่เคยจำไว้จากเวอร์ชันก่อน
+  ['requesterName', 'requesterDept', 'approver', 'preparer', 'issuer'].forEach(k => F()[k].setAttribute('autocomplete', 'off'));
 }
 function getRecipients() { try { return JSON.parse(localStorage.getItem('sr_recipients') || '[]'); } catch (e) { return []; } }
 function renderRecipients() {
@@ -978,7 +970,6 @@ async function ensureSaved(d) {
   const rec = { hash, docNo: res.docNo, bytes, fileName: `ใบเบิกตัวอย่าง_${res.docNo}.pdf`, url: '', company: COMPANY };
   rec.upload = run('savePdf', res.docNo, toBase64(bytes)).then(s => { rec.url = s.url; return s; });
   SAVED = rec;
-  saveProfile(d);
   saveRecipient(d);
   savePurpose(d.purpose);
   hideToast();
@@ -1038,7 +1029,7 @@ function newForm() {
   closeSheet();
   const f = F();
   f.reset();
-  loadProfile(); // ชื่อผู้เบิก / ผู้ลงนาม กลับมาจากที่จำไว้
+  // ชื่อผู้เบิก / ผู้ลงนาม ว่างให้พิมพ์เอง
   f.docDate.value = isoToday();
   document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
   $('#otherWrap').classList.add('hidden');
