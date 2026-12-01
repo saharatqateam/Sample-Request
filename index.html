@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="logos.js"></script>
+<style>
+:root{
+  --accent:#0071e3;
+  --accent-soft:color-mix(in srgb,var(--accent) 10%,white);
+  --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --hair:rgba(0,0,0,.08);
+  --field:#f2f2f5; --danger:#e5484d; --ok:#1f9d55;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Sukhumvit Set","SF Pro Text","Noto Sans Thai",sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .4s var(--ease)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:0;z-index:30;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(245,245,247,.78);border-bottom:1px solid var(--hair)}
+.nav-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;min-width:0}
+.brand-mark{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;overflow:hidden;flex:none;transition:background .4s var(--ease)}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand-mark svg{width:18px;height:18px;color:#fff}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{margin-left:auto;display:inline-flex;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;flex:none}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);transition:all .25s var(--ease)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 140px}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 8px;font-weight:700}
+.hero p{margin:0 0 26px;color:var(--muted);font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:1023px){.layout{grid-template-columns:1fr}.aside{display:none}}
+
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card-h{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.card-h h2{margin:0;font-size:20px;letter-spacing:-.015em;font-weight:650}
+.tag{font-size:12px;color:var(--muted);background:var(--field);border-radius:20px;padding:2px 9px;font-weight:500}
+.tag.req{color:var(--accent);background:var(--accent-soft)}
+.card-h .right{margin-left:auto;font-size:13px;color:var(--muted)}
+
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fields .full{grid-column:1/-1}
+@media (max-width:640px){.fields{grid-template-columns:1fr}.card{padding:18px;border-radius:20px}.wrap{padding:18px 14px 150px}}
+.f label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:0 0 6px 2px}
+.f label b{color:var(--accent);font-weight:600}
+.in{width:100%;border:0;background:var(--field);border-radius:var(--r-md);padding:12px 14px;font-size:16px;outline:none;
+  transition:box-shadow .2s var(--ease),background .2s var(--ease);appearance:none;-webkit-appearance:none}
+.in:focus{background:#fff;box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--accent-ring)}
+.in::placeholder{color:#a1a1a6}
+textarea.in{resize:vertical;min-height:84px}
+.invalid .in,.in.invalid{box-shadow:0 0 0 2px var(--danger)!important;background:#fff5f5}
+
+/* ---------- Company tiles ---------- */
+.card.compact{padding:16px 18px}
+.card.compact .card-h{margin-bottom:10px}
+.companies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.companies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.co{position:relative;border:0;background:var(--field);border-radius:14px;padding:7px 10px 7px 7px;display:flex;align-items:center;gap:9px;
+  text-align:left;min-width:0;min-height:48px;transition:box-shadow .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
+.co:active{transform:scale(.97)}
+.co img{width:34px;height:34px;border-radius:50%;flex:none;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.co .nm{min-width:0;flex:1}
+.co .th{display:block;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co .en{display:block;font-size:11px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co.on{background:color-mix(in srgb,var(--c) 9%,white);box-shadow:inset 0 0 0 2px var(--c)}
+.co.on .th{color:var(--c)}
+.co .tick{width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;transform:scale(0);transition:transform .25s var(--ease)}
+.co.on .tick{transform:scale(1)}
+.co .tick svg{width:11px;height:11px}
+
+/* ---------- Items ---------- */
+.item{border-radius:18px;background:var(--bg);padding:16px;margin-bottom:12px;animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.item-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center;flex:none;transition:background .4s var(--ease)}
+.type{display:inline-flex;background:rgba(118,118,128,.12);border-radius:10px;padding:2px}
+.type button{border:0;background:transparent;border-radius:8px;padding:5px 14px;font-size:14px;font-weight:500;transition:all .25s var(--ease)}
+.type button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.type button.on[data-v="เมล็ดพันธุ์"]{color:#1f7a3a}
+.type button.on[data-v="ไบโอ"]{color:#7b3fbf}
+.icon-btn{margin-left:auto;border:0;background:transparent;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s}
+.icon-btn:hover{background:rgba(0,0,0,.06);color:var(--danger)}
+.icon-btn svg{width:18px;height:18px}
+.item .in{background:#fff}
+.item .in:focus{box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--accent-ring)}
+.item{padding:12px 14px 14px;margin-bottom:10px}
+.item .item-h{margin-bottom:8px}
+.item .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.item .f label{margin-bottom:3px;font-size:12px}
+.item .in{padding:9px 12px}
+.item .stepper button{width:34px}
+.item .span2{grid-column:span 2}
+.item .remark{grid-column:1/-1}
+.item .pill{margin-top:8px}
+/* จอกว้าง: 2 แถวต่อรายการ */
+@media (min-width:1100px){
+  .item .fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
+  .item .span2{grid-column:auto}
+  .item .remark{grid-column:span 3}
+}
+@media (max-width:760px){.item .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.item .span2,.item .m-full{grid-column:1/-1}}
+.stepper{display:flex;background:#fff;border-radius:var(--r-md);overflow:hidden}
+.stepper .in{text-align:center;padding-left:4px;padding-right:4px;border-radius:0;-moz-appearance:textfield}
+.stepper .in::-webkit-inner-spin-button{display:none}
+.stepper button{border:0;background:#fff;width:40px;font-size:20px;color:var(--accent);flex:none}
+.stepper button:active{background:var(--accent-soft)}
+.stepper:focus-within{box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--accent-ring)}
+.stepper .in:focus{box-shadow:none}
+.invalid .stepper{box-shadow:0 0 0 2px var(--danger)}
+.pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:4px 12px}
+.add{width:100%;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:transparent;color:var(--accent);
+  border-radius:18px;padding:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s}
+.add:hover{background:var(--accent-soft)}
+.add:disabled{opacity:.4;cursor:not-allowed}
+.add svg{width:18px;height:18px}
+
+/* ---------- Chips / switch ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--field);border-radius:20px;padding:8px 16px;font-size:14px;font-weight:500;transition:all .2s var(--ease)}
+.chip.on{background:var(--accent);color:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--field);border-radius:var(--r-md);padding:10px 14px;margin-bottom:14px;font-size:15px}
+.switch input{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:31px;background:#e5e5ea;position:relative;cursor:pointer;transition:background .25s var(--ease);flex:none;margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s var(--ease)}
+.switch input:checked{background:#34c759}
+.switch input:checked::after{transform:translateX(20px)}
+
+/* ---------- Aside summary ---------- */
+.aside{position:sticky;top:76px}
+.sum{text-align:center;padding:26px 22px}
+.sum .logo{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;background:var(--field);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.sum .logo img{width:100%;height:100%}
+.sum .logo svg{width:34px;height:34px;color:#c7c7cc}
+.sum .co-name{font-weight:600;font-size:15px;line-height:1.35;min-height:20px}
+.sum .muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;margin:20px 0;border-radius:16px;background:var(--bg);padding:12px 4px}
+.stats div{font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:22px;color:var(--text);font-weight:650;letter-spacing:-.02em}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s var(--ease),filter .2s,background .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn svg{width:19px;height:19px;flex:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-tint{background:var(--accent-soft);color:var(--accent)}
+.btn-plain{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-col{display:grid;gap:10px}
+
+/* ---------- Bottom bar (mobile) ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair)}
+.bar-in{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;max-width:640px;margin:0 auto}
+.bar .btn{padding:12px 10px;font-size:15px}
+@media (min-width:1024px){.bar{display:none}}
+
+/* ---------- Sheet / modal ---------- */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{background:#fff;border-radius:24px;width:min(560px,94vw);max-height:92vh;overflow:auto;padding:24px;transform:translateY(24px) scale(.98);transition:transform .35s var(--ease);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.scrim.open .sheet{transform:none}
+.sheet.wide{width:min(760px,96vw)}
+@media (max-width:640px){.scrim{align-items:flex-end}.sheet,.sheet.wide{width:100%;border-radius:24px 24px 0 0;max-height:94vh;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%)}}
+.grabber{width:36px;height:5px;border-radius:3px;background:#d1d1d6;margin:-8px auto 14px}
+@media (min-width:641px){.grabber{display:none}}
+.sheet-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sheet-h h3{margin:0;font-size:20px;letter-spacing:-.015em}
+.close{margin-left:auto;border:0;background:var(--field);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.close svg{width:14px;height:14px}
+.paper{background:var(--bg);border-radius:16px;padding:12px;display:grid;place-items:center;gap:12px;min-height:200px}
+.paper img{width:100%;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.12);background:#fff}
+.done-icon{width:64px;height:64px;border-radius:50%;background:#e8f7ee;color:var(--ok);display:grid;place-items:center;margin:4px auto 12px;animation:pop .5s var(--ease)}
+.done-icon svg{width:32px;height:32px}
+.docno{text-align:center;font-size:28px;font-weight:700;letter-spacing:-.01em}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.actions .full{grid-column:1/-1}
+
+/* ---------- Toast / spinner ---------- */
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:80;transform:translate(-50%,-140%);background:rgba(29,29,31,.92);color:#fff;
+  padding:12px 18px;border-radius:16px;font-size:15px;max-width:min(520px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .4s var(--ease)}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{background:rgba(229,72,77,.96)}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:r .8s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.loading{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted);padding:40px 0;font-size:15px}
+
+/* ---------- History ---------- */
+.search{margin-bottom:14px}
+.hist{display:grid;gap:10px}
+.h-row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.h-row img,.h-row .ph{width:44px;height:44px;border-radius:50%;flex:none;background:var(--field)}
+.h-main{min-width:0;flex:1}
+.h-main b{font-size:16px}
+.h-main div{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;background:#fff4e5;color:#b25e00;flex:none}
+.h-row a{flex:none;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+
+/* ---------- Print ---------- */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea img{width:210mm;height:296.5mm;display:block;break-inside:avoid}
+  #printArea img:not(:last-child){break-after:page}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <div class="brand"><div class="brand-mark" id="navMark"></div><span id="navTitle">เบิกตัวอย่างสินค้า</span></div>
+  <div class="seg"><button id="tabForm" class="on" onclick="showTab('form')">ใบเบิก</button><button id="tabHist" onclick="showTab('hist')">ประวัติ</button></div>
+</div></nav>
+
+<div class="wrap">
+  <!-- ================= FORM ================= -->
+  <div id="viewForm">
+    <div class="hero">
+      <h1>เบิกตัวอย่างสินค้า</h1>
+      <p>เลือกบริษัท ใส่รายการสินค้า แล้วพิมพ์หรือบันทึกเป็น PDF ได้ทันที</p>
+    </div>
+
+    <div class="layout">
+      <form id="form" onsubmit="return false" autocomplete="off">
+        <section class="card compact">
+          <div class="card-h"><h2>บริษัท</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="companies" id="companies"></div>
+        </section>
+
+        <section class="card" id="itemsCard">
+          <div class="card-h"><h2>รายการสินค้า</h2><span class="tag req">จำเป็น</span><span class="right" id="itemCount"></span></div>
+          <div id="items"></div>
+          <button type="button" class="add" id="btnAddItem" onclick="window.addItem(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เพิ่มรายการ</button>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>ผู้เบิก</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="fields">
+            <div class="f"><label>ชื่อผู้เบิก</label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล"></div>
+            <div class="f"><label>แผนก / บริษัท</label><input class="in" name="requesterDept" placeholder="เช่น ฝ่ายขาย"></div>
+            <div class="f"><label>วันที่</label><input class="in" type="date" name="docDate"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>ส่งถึง</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="fields">
+            <div class="f"><label>ลูกค้า / ชื่อ</label><input class="in" name="customerName"></div>
+            <div class="f"><label>บริษัท / ร้านค้า</label><input class="in" name="customerCompany"></div>
+            <div class="f full"><label>ที่อยู่</label><textarea class="in" name="customerAddress" rows="2"></textarea></div>
+            <div class="f"><label>โทรศัพท์</label><input class="in" name="customerPhone" type="tel" inputmode="tel"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>ที่อยู่ในการจัดส่ง</h2><span class="tag">ไม่บังคับ</span></div>
+          <label class="switch">ใช้ที่อยู่เดียวกับ "ส่งถึง"<input type="checkbox" id="sameAddr"></label>
+          <div class="fields">
+            <div class="f full"><label>ที่อยู่ในการจัดส่ง</label><textarea class="in" name="shipAddress" rows="2"></textarea></div>
+            <div class="f full"><label>ติดต่อ ชื่อ / โทรศัพท์</label><input class="in" name="shipContact"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>การขนส่ง</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="fields">
+            <div class="f full"><label>ค่าขนส่ง</label>
+              <div class="chips" data-group="shippingFee"><button type="button" class="chip" data-v="รวมค่าขนส่ง">รวมค่าขนส่ง</button><button type="button" class="chip" data-v="ไม่รวมค่าขนส่ง">ไม่รวมค่าขนส่ง</button></div></div>
+            <div class="f full"><label>ส่งโดย</label>
+              <div class="chips" data-group="carrierSel"><button type="button" class="chip" data-v="FLASH">FLASH</button><button type="button" class="chip" data-v="KERRY">KERRY</button><button type="button" class="chip" data-v="IT">IT (ไอที ขนส่ง)</button><button type="button" class="chip" data-v="OTHER">ขนส่งอื่นๆ</button></div></div>
+            <div class="f full hidden" id="otherWrap"><label>ระบุขนส่งอื่นๆ</label><input class="in" name="carrierOther"></div>
+            <div class="f"><label>ชำระโดย</label><input class="in" name="paidBy" placeholder="ต้นทาง / ปลายทาง"></div>
+            <div class="f"><label>เลขที่ส่ง-TAG</label><input class="in" name="trackingNo"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>บันทึกเพิ่มเติม</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="fields">
+            <div class="f full"><label>แนบรายละเอียดการสั่ง และบันทึกโน๊ต</label><textarea class="in" name="details" rows="3"></textarea></div>
+            <div class="f full"><label>โน้ต</label><input class="in" name="note"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>ผู้ลงนาม</h2><span class="tag">ไม่บังคับ · เว้นว่างไว้เซ็นด้วยมือได้</span></div>
+          <div class="fields">
+            <div class="f"><label>ผู้อนุมัติเบิกสินค้า (ฝ่ายขาย)</label><input class="in" name="approver"></div>
+            <div class="f"><label>ผู้จัดเตรียมสินค้า (คลังสินค้า)</label><input class="in" name="preparer"></div>
+            <div class="f"><label>ผู้ออกเอกสาร / บิลส่งของ (บัญชี)</label><input class="in" name="issuer"></div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="aside">
+        <div class="card sum">
+          <div class="logo" id="sumLogo"></div>
+          <div class="co-name" id="sumCo">ยังไม่ได้เลือกบริษัท</div>
+          <div class="muted" id="sumDate"></div>
+          <div class="stats">
+            <div><b id="stAll">0</b>รายการ</div>
+            <div><b id="stSeed">0</b>เมล็ดพันธุ์</div>
+            <div><b id="stBio">0</b>ไบโอ</div>
+          </div>
+          <div class="btn-col">
+            <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>บันทึกและพิมพ์</button>
+            <button class="btn btn-tint" data-act="pdf" onclick="act('pdf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>บันทึกเป็น PDF</button>
+            <button class="btn btn-plain" data-act="preview" onclick="act('preview')">ดูตัวอย่างก่อน</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================= HISTORY ================= -->
+  <div id="viewHist" class="hidden">
+    <div class="hero"><h1>ประวัติการเบิก</h1><p>50 รายการล่าสุด</p></div>
+    <input class="in search" id="histSearch" placeholder="ค้นหาเลขที่ / บริษัท / ลูกค้า" oninput="renderHistory()">
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<!-- Bottom bar (mobile/tablet) -->
+<div class="bar" id="bar"><div class="bar-in">
+  <button class="btn btn-tint" data-act="preview" onclick="act('preview')" aria-label="ดูตัวอย่าง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="btn btn-tint" data-act="pdf" onclick="act('pdf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>PDF</button>
+  <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>พิมพ์</button>
+</div></div>
+
+<!-- Sheet -->
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<datalist id="dlProducts"></datalist>
+<datalist id="dlUnitSeed"><option>ซอง</option><option>กระป๋อง</option><option>ถุง</option><option>กก.</option><option>กรัม</option><option>เมล็ด</option></datalist>
+<datalist id="dlUnitBio"><option>ขวด</option><option>แกลลอน</option><option>ถุง</option><option>ซอง</option><option>กล่อง</option><option>กก.</option><option>ลิตร</option></datalist>
+<datalist id="dlSizeUnit"><option>กรัม</option><option>กก.</option><option>เมล็ด</option><option>มล.</option><option>ลิตร</option><option>ซีซี</option></datalist>
+
+<script>
+/* =========================================================
+ * ตำแหน่งข้อความบนฟอร์ม PDF (หน่วย point, 0,0 = มุมล่างซ้าย, A4 595 x 842)
+ * ถ้าข้อความช่องไหนเลื่อน ปรับ x (ซ้าย-ขวา) / y (ขึ้น-ลง) ที่นี่
+ * ========================================================= */
+const LAYOUT = {
+  size: 10,
+  color: [0.05, 0.15, 0.55],
+  logo:          { x: 327, y: 758.5, s: 27 },   // โลโก้ในกรอบหัวเรื่อง "ใบเบิกตัวอย่างสินค้า"
+  company:       { x: 54,  y: 791,   w: 256, size: 12, bold: true },
+  requesterName: { x: 104, y: 724,   w: 205 },
+  requesterDept: { x: 104, y: 706,   w: 205 },
+  date:          { x: 380, y: 690.5, w: 182 },
+  docNo:         { x: 380, y: 672,   w: 182, bold: true },
+  customerName:  { x: 104, y: 650,   w: 205 },
+  customerComp:  { x: 104, y: 632,   w: 205 },
+  addr1:         { x: 104, y: 614,   w: 205 },
+  addr2:         { x: 104, y: 596,   w: 205 },
+  phone:         { x: 104, y: 582,   w: 205 },
+  ship1:         { x: 90,  y: 563.5, w: 218 },
+  ship2:         { x: 104, y: 545,   w: 204 },
+  shipContact:   { x: 118, y: 527,   w: 190 },
+  table: {
+    firstBaseline: 467, rowH: 18, rows: 8, size: 9,
+    no:     { cx: 33 },
+    code:   { x: 51,  w: 78 },
+    name:   { x: 133, w: 182 },
+    lot:    { x: 319, w: 45 },
+    qty:    { cx: 394, w: 54 },
+    unit:   { cx: 445, w: 44 },
+    remark: { x: 470, w: 92 },
+    summary:{ x: 22,  y: 320, w: 540 }
+  },
+  check: {
+    'รวมค่าขนส่ง':   { cx: 59.6,  cy: 294.4 },
+    'ไม่รวมค่าขนส่ง': { cx: 59.2,  cy: 274.6 },
+    FLASH:          { cx: 238.8, cy: 292.8 },
+    KERRY:          { cx: 327,   cy: 294.7 },
+    IT:             { cx: 197.6, cy: 274.6 },
+    OTHER:          { cx: 197.6, cy: 259.1 }
+  },
+  paidBy:       { x: 104, y: 258.5, w: 80 },
+  carrierOther: { x: 241, y: 259.5, w: 72, size: 8 },
+  tracking1:    { x: 368, y: 270,   w: 194 },
+  tracking2:    { x: 368, y: 254,   w: 194 },
+  details:      { x: 22,  y: 207, w: 396, lineH: 12.5, minY: 140 },
+  note:         { x: 427, y: 207, w: 133, lineH: 12.5, minY: 140 },
+  sign: {
+    approver: { cx: 101,   y: 76, w: 74 },
+    preparer: { cx: 251,   y: 76, w: 112 },
+    issuer:   { cx: 440.5, y: 76, w: 108 }
+  }
+};
+
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  doc:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
+  down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  ext:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>'
+};
+const DEFAULT_ACCENT = '#0071e3';
+
+let INIT = null, ASSETS = null, SAVED = null, HISTORY = [], itemSeq = 0, working = false;
+const $ = s => document.querySelector(s);
+const F = () => document.getElementById('form');
+
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ================= init ================= */
+document.addEventListener('DOMContentLoaded', () => {
+  F().docDate.value = isoToday();
+  setCompany(null);
+  $('#sameAddr').addEventListener('change', syncShip);
+  F().customerAddress.addEventListener('input', syncShip);
+  F().docDate.addEventListener('change', updateSummary);
+  document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const was = b.classList.contains('on');
+    g.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    if (!was) b.classList.add('on');
+    if (g.dataset.group === 'carrierSel') $('#otherWrap').classList.toggle('hidden', chip('carrierSel') !== 'OTHER');
+  }));
+  F().addEventListener('input', e => { const f = e.target.closest('.invalid'); if (f) f.classList.remove('invalid'); e.target.classList.remove('invalid'); });
+
+  run('getInitData').then(d => {
+    INIT = d;
+    renderCompanies();
+    $('#dlProducts').innerHTML = d.products.map(p =>
+      `<option value="${esc(p.code || p.name)}">${esc([p.type, p.name, p.lot ? 'Lot ' + p.lot : ''].filter(Boolean).join(' · '))}</option>`).join('');
+    addItem();
+    loadAssets().catch(() => {}); // โหลดล่วงหน้า ให้กดพิมพ์ได้เร็ว
+  }).catch(showErr);
+});
+
+/* ================= company ================= */
+function renderCompanies() {
+  $('#companies').innerHTML = INIT.companies.map((c, i) => `
+    <button type="button" class="co" data-i="${i}" style="--c:${c.color}" title="${esc(c.name)}">
+      <img src="${logoOf(c)}" alt="">
+      <span class="nm"><span class="th">${esc(c.name.replace(/^บริษัท\s*/, '').replace(/\s*(อินเตอร์เนชั่นแนล\s*)?จำกัด$/, ''))}</span><span class="en"><b>${esc(c.prefix)}</b> · ${esc(c.short || '')}</span></span>
+      <span class="tick">${ICON.check}</span>
+    </button>`).join('');
+  $('#companies').addEventListener('click', e => {
+    const b = e.target.closest('.co'); if (!b) return;
+    const c = INIT.companies[b.dataset.i];
+    setCompany(b.classList.contains('on') ? null : c);
+  });
+}
+
+let COMPANY = null;
+function setCompany(c) {
+  COMPANY = c;
+  document.querySelectorAll('.co').forEach(b => b.classList.toggle('on', !!c && INIT.companies[b.dataset.i] === c));
+  const color = c ? c.color : DEFAULT_ACCENT;
+  document.documentElement.style.setProperty('--accent', color);
+  $('#navMark').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : ICON.doc;
+  $('#navMark').style.background = c ? '#fff' : color;
+  $('#navTitle').textContent = c ? (c.short || c.name) : 'เบิกตัวอย่างสินค้า';
+  $('#sumLogo').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : ICON.doc;
+  $('#sumCo').textContent = c ? c.name : 'ยังไม่ได้เลือกบริษัท';
+  updateSummary();
+}
+function logoOf(c) { return (typeof LOGOS !== 'undefined' && c && LOGOS[c.prefix]) || ''; }
+
+/* ================= items ================= */
+function addItem(focus) {
+  const box = $('#items');
+  if (INIT && box.children.length >= INIT.maxItems) return;
+  const id = ++itemSeq;
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.innerHTML = `
+    <div class="item-h">
+      <span class="num"></span>
+      <div class="type"><button type="button" class="on" data-v="เมล็ดพันธุ์">เมล็ดพันธุ์</button><button type="button" data-v="ไบโอ">สินค้าไบโอ</button></div>
+      <input type="hidden" data-f="type" value="เมล็ดพันธุ์">
+      <button type="button" class="icon-btn" title="ลบรายการ" onclick="removeItem(this)">${ICON.trash}</button>
+    </div>
+    <div class="fields">
+      <div class="f m-full"><label>รหัสสินค้า</label><input class="in" data-f="code" list="dlProducts" placeholder="ค้นหา"></div>
+      <div class="f span2" data-req><label>ชื่อสินค้า / ชนิด / พันธุ์ <b>*</b></label><input class="in" data-f="name"></div>
+      <div class="f m-full" data-req><label>Lot no. <b>*</b></label><input class="in" data-f="lot" list="dlLot${id}"><datalist id="dlLot${id}"></datalist></div>
+      <div class="f" data-req><label>จำนวน <b>*</b></label>
+        <div class="stepper"><button type="button" data-step="-1">−</button><input class="in" data-f="qty" type="number" inputmode="decimal" min="0" step="any"><button type="button" data-step="1">+</button></div></div>
+      <div class="f" data-req><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="dlUnitSeed" placeholder="ซอง / ขวด"></div>
+      <div class="f"><label>ปริมาณต่อหน่วย</label><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" placeholder="เช่น 100"></div>
+      <div class="f"><label>หน่วยปริมาณ</label><input class="in" data-f="sizeUnit" list="dlSizeUnit" placeholder="กรัม / มล."></div>
+      <div class="f remark"><label>หมายเหตุ</label><input class="in" data-f="remark"></div>
+    </div>
+    <div class="pill hidden"></div>`;
+  box.appendChild(div);
+  const q = f => div.querySelector(`[data-f=${f}]`);
+  div.querySelector('.type').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setType(div, b.dataset.v);
+  });
+  div.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const v = Math.max(0, (parseFloat(q('qty').value) || 0) + Number(b.dataset.step));
+    q('qty').value = v || ''; q('qty').dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  q('code').addEventListener('change', () => fillFromProduct(div));
+  div.addEventListener('input', () => { updateTotal(div); updateSummary(); });
+  renumber();
+  if (focus) q('name').focus({ preventScroll: true }), div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function setType(div, v) {
+  div.querySelector('[data-f=type]').value = v;
+  div.querySelectorAll('.type button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  div.querySelector('[data-f=unit]').setAttribute('list', v === 'ไบโอ' ? 'dlUnitBio' : 'dlUnitSeed');
+  updateSummary();
+}
+
+function removeItem(btn) {
+  const box = $('#items'), it = btn.closest('.item');
+  if (box.children.length <= 1) { it.querySelectorAll('.in').forEach(i => i.value = ''); updateTotal(it); updateSummary(); return; }
+  it.style.transition = 'opacity .2s, transform .2s'; it.style.opacity = 0; it.style.transform = 'scale(.97)';
+  setTimeout(() => { it.remove(); renumber(); }, 200);
+}
+
+function renumber() {
+  const items = [...document.querySelectorAll('#items .item')];
+  items.forEach((d, i) => d.querySelector('.num').textContent = i + 1);
+  const max = INIT ? INIT.maxItems : 80;
+  const pages = Math.ceil(items.length / 8);
+  $('#itemCount').textContent = `${items.length} รายการ` + (pages > 1 ? ` · ${pages} หน้า` : '');
+  $('#btnAddItem').disabled = items.length >= max;
+  updateSummary();
+}
+
+function fillFromProduct(div) {
+  const q = f => div.querySelector(`[data-f=${f}]`);
+  const key = q('code').value.trim();
+  const matches = INIT.products.filter(p => (p.code || p.name) === key);
+  if (!matches.length) return;
+  const p = matches[0];
+  q('code').value = p.code;
+  if (p.type) setType(div, /ไบโอ|bio/i.test(p.type) ? 'ไบโอ' : 'เมล็ดพันธุ์');
+  q('name').value = p.name;
+  q('lot').value = matches.length === 1 ? p.lot : '';
+  div.querySelector('datalist').innerHTML = matches.filter(m => m.lot).map(m => `<option value="${esc(m.lot)}">`).join('');
+  if (p.unit) q('unit').value = p.unit;
+  if (p.size) q('size').value = p.size;
+  if (p.sizeUnit) q('sizeUnit').value = p.sizeUnit;
+  div.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  updateTotal(div); updateSummary();
+  if (matches.length > 1) q('lot').focus();
+}
+
+function itemTotal(it) {
+  const qty = parseFloat(it.qty), size = parseFloat(it.size);
+  if (!(qty > 0) || !(size > 0) || !it.sizeUnit) return '';
+  return fmtNum(qty * size) + ' ' + it.sizeUnit;
+}
+function updateTotal(div) {
+  const t = itemTotal(readItem(div)), p = div.querySelector('.pill');
+  p.textContent = t ? 'ปริมาณรวม ' + t : '';
+  p.classList.toggle('hidden', !t);
+}
+function readItem(div) {
+  const o = {};
+  div.querySelectorAll('[data-f]').forEach(el => o[el.dataset.f] = el.value.trim());
+  o.total = itemTotal(o);
+  return o;
+}
+
+function updateSummary() {
+  const items = [...document.querySelectorAll('#items .item')].map(readItem);
+  const seed = items.filter(i => i.type === 'เมล็ดพันธุ์').length;
+  $('#stAll').textContent = items.length;
+  $('#stSeed').textContent = seed;
+  $('#stBio').textContent = items.length - seed;
+  const d = F().docDate.value;
+  $('#sumDate').textContent = d ? 'วันที่ ' + thaiDate(d) : '';
+}
+
+function syncShip() { if ($('#sameAddr').checked) F().shipAddress.value = F().customerAddress.value; }
+
+/* ================= collect / validate ================= */
+function chip(g) { const b = document.querySelector(`.chips[data-group="${g}"] .chip.on`); return b ? b.dataset.v : ''; }
+
+function collect() {
+  const f = F(), g = n => (f[n] && f[n].value || '').trim();
+  const sel = chip('carrierSel');
+  return {
+    company: COMPANY ? COMPANY.name : '',
+    requesterName: g('requesterName'), requesterDept: g('requesterDept'), docDate: g('docDate'),
+    customerName: g('customerName'), customerCompany: g('customerCompany'),
+    customerAddress: g('customerAddress'), customerPhone: g('customerPhone'),
+    shipAddress: g('shipAddress'), shipContact: g('shipContact'),
+    shippingFee: chip('shippingFee'), paidBy: g('paidBy'),
+    carrierSel: sel,
+    carrier: sel === 'OTHER' ? 'อื่นๆ: ' + g('carrierOther') : (sel === 'IT' ? 'IT (ไอที ขนส่ง)' : sel),
+    carrierOther: g('carrierOther'),
+    trackingNo: g('trackingNo'), details: g('details'), note: g('note'),
+    approver: g('approver'), preparer: g('preparer'), issuer: g('issuer'),
+    items: [...document.querySelectorAll('#items .item')].map(readItem)
+  };
+}
+
+// บังคับเฉพาะรายละเอียดสินค้า: ชื่อ, Lot, จำนวน, หน่วย
+function validate() {
+  let first = null, msg = '';
+  document.querySelectorAll('#items .item').forEach((div, i) => {
+    const q = f => div.querySelector(`[data-f=${f}]`);
+    [['name', 'ชื่อสินค้า'], ['lot', 'Lot no.'], ['qty', 'จำนวน'], ['unit', 'หน่วย']].forEach(([f, label]) => {
+      const el = q(f), v = el.value.trim();
+      const bad = f === 'qty' ? !(parseFloat(v) > 0) : !v;
+      el.closest('.f').classList.toggle('invalid', bad);
+      if (bad && !first) { first = el; msg = `รายการที่ ${i + 1}: กรุณากรอก${label}`; }
+    });
+  });
+  if (first) {
+    first.closest('.item').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => first.focus({ preventScroll: true }), 350);
+  }
+  return msg;
+}
+
+/* ================= actions ================= */
+async function act(kind) {
+  if (working) return;
+  const e = validate();
+  if (e) return toast(e, true);
+  const d = collect();
+  if (kind === 'preview') return openPreview(d);
+  setWorking(true);
+  try {
+    const rec = await ensureSaved(d);
+    if (kind === 'print') await printPdf(rec.bytes);
+    else downloadPdf(rec.bytes, rec.fileName);
+    openDone(rec, kind);
+  } catch (err) { showErr(err); }
+  setWorking(false);
+}
+
+/** บันทึกลงชีตครั้งเดียวต่อข้อมูลชุดเดียวกัน (กดพิมพ์ซ้ำจะไม่สร้างเลขใหม่) */
+async function ensureSaved(d) {
+  const hash = JSON.stringify(d);
+  if (SAVED && SAVED.hash === hash) return SAVED;
+  await loadAssets();
+  toast('กำลังบันทึก...');
+  const res = await run('submitRequest', d);
+  const bytes = await buildPdf(d, res.docNo);
+  const rec = { hash, docNo: res.docNo, bytes, fileName: `ใบเบิกตัวอย่าง_${res.docNo}.pdf`, url: '', company: COMPANY };
+  rec.upload = run('savePdf', res.docNo, toBase64(bytes)).then(s => { rec.url = s.url; return s; });
+  SAVED = rec;
+  hideToast();
+  return rec;
+}
+
+function setWorking(on) {
+  working = on;
+  document.querySelectorAll('[data-act]').forEach(b => b.disabled = on);
+}
+
+/* ================= sheets ================= */
+function openSheet(html, wide) {
+  const s = $('#sheet');
+  s.className = 'sheet' + (wide ? ' wide' : '');
+  s.innerHTML = '<div class="grabber"></div>' + html;
+  $('#scrim').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() { $('#scrim').classList.remove('open'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+async function openPreview(d) {
+  openSheet(`<div class="sheet-h"><h3>ตัวอย่างใบเบิก</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <div class="paper" id="paper"><div class="loading"><div class="spin"></div>กำลังจัดหน้า...</div></div>
+    <div class="actions">
+      <button class="btn btn-tint" onclick="closeSheet();act('pdf')">${ICON.down}บันทึกเป็น PDF</button>
+      <button class="btn btn-primary" onclick="closeSheet();act('print')">${ICON.print}บันทึกและพิมพ์</button>
+    </div>`, true);
+  try {
+    const bytes = await buildPdf(d, SAVED && SAVED.hash === JSON.stringify(d) ? SAVED.docNo : '(ร่าง)');
+    const imgs = await renderImages(bytes, 2);
+    $('#paper').innerHTML = imgs.map((s, i) => `<img src="${s}" alt="หน้า ${i + 1}">`).join('');
+  } catch (err) { closeSheet(); showErr(err); }
+}
+
+function openDone(rec, kind) {
+  const c = rec.company;
+  openSheet(`<div class="sheet-h"><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <div class="done-icon">${ICON.check}</div>
+    <div class="docno">${esc(rec.docNo)}</div>
+    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
+    <div class="actions">
+      <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
+      <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
+      <a class="btn btn-plain full" id="driveLink" style="text-decoration:none;pointer-events:none;opacity:.5" target="_blank"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังเก็บไฟล์ใน Google Drive</a>
+      <button class="btn btn-primary full" onclick="newForm()">สร้างใบเบิกใหม่</button>
+    </div>`);
+  rec.upload.then(() => {
+    const a = $('#driveLink'); if (!a) return;
+    a.href = rec.url; a.style.pointerEvents = ''; a.style.opacity = '';
+    a.innerHTML = ICON.ext + 'เปิดไฟล์ใน Google Drive';
+  }).catch(err => { const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err); });
+}
+
+function newForm() {
+  closeSheet();
+  const f = F();
+  const keep = { requesterName: f.requesterName.value, requesterDept: f.requesterDept.value };
+  f.reset();
+  f.requesterName.value = keep.requesterName;
+  f.requesterDept.value = keep.requesterDept;
+  f.docDate.value = isoToday();
+  document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
+  $('#otherWrap').classList.add('hidden');
+  $('#items').innerHTML = '';
+  SAVED = null;
+  addItem();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= PDF ================= */
+async function loadAssets() {
+  if (!ASSETS) ASSETS = run('getPdfAssets');
+  try { return await ASSETS; } catch (e) { ASSETS = null; throw e; }
+}
+
+async function buildPdf(d, docNo) {
+  const a = await loadAssets();
+  const { PDFDocument, rgb } = PDFLib;
+  const tplBytes = fromBase64(a.template);
+  const pdf = await PDFDocument.load(tplBytes);
+  pdf.registerFontkit(fontkit);
+  const reg = await pdf.embedFont(fromBase64(a.fontRegular), { subset: true });
+  const bold = await pdf.embedFont(fromBase64(a.fontBold), { subset: true });
+  let page = pdf.getPages()[0];
+  const color = rgb(...LAYOUT.color);
+  const L = LAYOUT;
+
+  function text(str, pos, opt = {}) {
+    str = String(str || '').replace(/\s+/g, ' ').trim();
+    if (!str) return;
+    const font = (opt.bold ?? pos.bold) ? bold : reg;
+    let size = opt.size || pos.size || L.size;
+    const w = pos.w || 500;
+    while (size > 6 && font.widthOfTextAtSize(str, size) > w) size -= 0.5;
+    while (str.length > 1 && font.widthOfTextAtSize(str, size) > w) str = str.slice(0, -1);
+    let x = pos.x;
+    if (pos.cx !== undefined) x = pos.cx - font.widthOfTextAtSize(str, size) / 2;
+    page.drawText(str, { x, y: pos.y, size, font, color });
+  }
+  function wrap(str, w, size, font = reg) {
+    const out = [];
+    String(str || '').split(/\r?\n/).forEach(para => {
+      let line = '';
+      segment(para).forEach(wd => {
+        const t = line + wd;
+        if (font.widthOfTextAtSize(t, size) <= w || !line) line = t;
+        else { out.push(line.trimEnd()); line = wd.trimStart(); }
+      });
+      out.push(line.trimEnd());
+    });
+    return out;
+  }
+  function block(str, pos) {
+    let y = pos.y;
+    for (const ln of wrap(str, pos.w, L.size)) {
+      if (y < pos.minY) break;
+      text(ln, { x: pos.x, y, w: pos.w, size: L.size });
+      y -= pos.lineH;
+    }
+  }
+  function tick(p) {
+    const o = { thickness: 1.4, color };
+    page.drawLine({ start: { x: p.cx - 3, y: p.cy + 0.3 }, end: { x: p.cx - 0.8, y: p.cy - 2.6 }, ...o });
+    page.drawLine({ start: { x: p.cx - 0.8, y: p.cy - 2.6 }, end: { x: p.cx + 3.8, y: p.cy + 4.2 }, ...o });
+  }
+
+  // ฟอร์มมี 8 แถว/หน้า — ถ้าเกินจะเพิ่มหน้าด้วยฟอร์มเดียวกัน
+  const T = L.table, PER = T.rows;
+  const pages = Math.max(1, Math.ceil(d.items.length / PER));
+  if (pages > 1) {
+    const src = await PDFDocument.load(tplBytes);
+    for (let p = 1; p < pages; p++) { const [cp] = await pdf.copyPages(src, [0]); pdf.addPage(cp); }
+  }
+  const co = INIT.companies.find(c => c.name === d.company);
+  const logo = logoOf(co);
+  const logoImg = logo ? await pdf.embedJpg(fromBase64(logo.split(',')[1])) : null;
+
+  pdf.getPages().forEach((pg, p) => {
+    page = pg;
+    drawPage(p, d.items.slice(p * PER, p * PER + PER));
+  });
+
+  function drawPage(p, items) {
+  // โลโก้ + หัวเอกสาร
+  if (logoImg) page.drawImage(logoImg, { x: L.logo.x, y: L.logo.y, width: L.logo.s, height: L.logo.s });
+  text(d.company, L.company);
+  text(d.requesterName, L.requesterName);
+  text(d.requesterDept, L.requesterDept);
+  if (d.docDate) text(thaiDate(d.docDate), L.date);
+  text(pages > 1 ? `${docNo}  (หน้า ${p + 1}/${pages})` : docNo, L.docNo);
+
+  text(d.customerName, L.customerName);
+  text(d.customerCompany, L.customerComp);
+  const addr = wrap(d.customerAddress.replace(/\s*\n\s*/g, ' '), L.addr1.w, L.size);
+  text(addr[0], L.addr1);
+  text(addr.slice(1).join(' '), L.addr2);
+  text(d.customerPhone, L.phone);
+
+  const ship = wrap(d.shipAddress.replace(/\s*\n\s*/g, ' '), L.ship1.w, L.size);
+  text(ship[0], L.ship1);
+  text(ship.slice(1).join(' '), L.ship2);
+  text(d.shipContact, L.shipContact);
+
+  items.forEach((it, i) => {
+    const y = T.firstBaseline - T.rowH * i, s = T.size, n = p * PER + i + 1;
+    text(String(n), { cx: T.no.cx, y, w: 30, size: s }); // ลำดับรายการในคอลัมน์ "เลขที่"
+    text(it.code, { ...T.code, y, size: s });
+    const size = it.size ? ` (${fmtNum(it.size)} ${it.sizeUnit}/${it.unit})` : '';
+    const label = `${it.name}${size}`;
+    if (reg.widthOfTextAtSize(label, s) <= T.name.w) text(label, { ...T.name, y, size: s });
+    else {
+      const ls = wrap(label, T.name.w, 7.5);
+      text(ls[0], { ...T.name, y: y + 4, size: 7.5 });
+      text(ls.slice(1).join(''), { ...T.name, y: y - 4, size: 7.5 });
+    }
+    text(it.lot, { ...T.lot, y, size: s });
+    text(fmtNum(it.qty), { ...T.qty, y, size: s });
+    text(it.unit, { ...T.unit, y, size: s });
+    text([it.total ? 'รวม ' + it.total : '', it.remark].filter(Boolean).join(' / '), { ...T.remark, y, size: s });
+  });
+  text(pages > 1
+    ? `รายการที่ ${p * PER + 1}–${p * PER + items.length} จากทั้งหมด ${d.items.length} รายการ  (หน้า ${p + 1}/${pages})`
+    : `รวม ${d.items.length} รายการ`, { ...T.summary, size: 9 });
+
+  if (L.check[d.shippingFee]) tick(L.check[d.shippingFee]);
+  if (L.check[d.carrierSel]) tick(L.check[d.carrierSel]);
+  text(d.paidBy, L.paidBy);
+  if (d.carrierSel === 'OTHER') text(d.carrierOther, L.carrierOther);
+  const trk = wrap(d.trackingNo, L.tracking1.w, L.size);
+  text(trk[0], L.tracking1);
+  text(trk.slice(1).join(' '), L.tracking2);
+
+  block(d.details, L.details);
+  block(d.note, L.note);
+
+  text(d.approver, L.sign.approver);
+  text(d.preparer, L.sign.preparer);
+  text(d.issuer, L.sign.issuer);
+  }
+
+  pdf.setTitle('ใบเบิกตัวอย่างสินค้า ' + docNo);
+  return await pdf.save();
+}
+
+function segment(s) {
+  if (window.Intl && Intl.Segmenter) return [...new Intl.Segmenter('th', { granularity: 'word' }).segment(s)].map(x => x.segment);
+  return s.match(/\S+\s*|\s+/g) || [];
+}
+
+/** แปลงหน้า PDF เป็นรูป (ใช้ทั้งพรีวิวและพิมพ์ — ทำงานได้ทั้งคอมและมือถือ) */
+async function renderImages(bytes, scale) {
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+  const out = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const vp = page.getViewport({ scale });
+    const cv = document.createElement('canvas');
+    cv.width = vp.width; cv.height = vp.height;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    out.push(cv.toDataURL('image/jpeg', 0.92));
+  }
+  return out;
+}
+
+async function printPdf(bytes) {
+  toast('กำลังเตรียมพิมพ์...');
+  const srcs = await renderImages(bytes, 4); // ~290 dpi
+  const area = $('#printArea');
+  area.innerHTML = srcs.map(s => `<img src="${s}" alt="">`).join('');
+  await Promise.all([...area.querySelectorAll('img')].map(i => new Promise(r => i.complete ? r() : (i.onload = r))));
+  hideToast();
+  window.print();
+}
+
+function downloadPdf(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.target = '_blank';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ================= history ================= */
+function showTab(t) {
+  $('#viewForm').classList.toggle('hidden', t !== 'form');
+  $('#viewHist').classList.toggle('hidden', t !== 'hist');
+  $('#bar').classList.toggle('hidden', t !== 'form');
+  $('#tabForm').classList.toggle('on', t === 'form');
+  $('#tabHist').classList.toggle('on', t === 'hist');
+  window.scrollTo({ top: 0 });
+  if (t === 'hist') {
+    $('#hist').innerHTML = '<div class="loading"><div class="spin"></div>กำลังโหลด...</div>';
+    run('getHistory', 50).then(rows => { HISTORY = rows; renderHistory(); }).catch(showErr);
+  }
+}
+function renderHistory() {
+  const q = $('#histSearch').value.trim().toLowerCase();
+  const rows = HISTORY.filter(r => !q || [r.docNo, r.company, r.customer, r.requester].join(' ').toLowerCase().includes(q));
+  $('#hist').innerHTML = rows.length ? rows.map(r => {
+    const c = INIT.companies.find(x => x.name === r.company), logo = logoOf(c);
+    return `<div class="h-row">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
+      <div class="h-main"><b>${esc(r.docNo)}</b><div>${esc(r.docDate)} · ${esc(r.count)} รายการ${r.customer ? ' · ' + esc(r.customer) : ''}</div></div>
+      ${r.status ? `<span class="status" ${/อนุมัติแล้ว|จัดส่ง|เสร็จ/.test(r.status) ? 'style="background:#e8f7ee;color:#1f7a3a"' : ''}>${esc(r.status)}</span>` : ''}
+      ${r.pdf ? `<a href="${esc(r.pdf)}" target="_blank">PDF</a>` : ''}</div>`;
+  }).join('') : '<div class="loading">ไม่พบรายการ</div>';
+}
+
+/* ================= utils ================= */
+// เปิดใน Apps Script ใช้ google.script.run / เปิดจากเว็บภายนอก (GitHub Pages) เรียกผ่าน JSON API
+const API_URL = 'https://script.google.com/macros/s/AKfycbw9UZoK7TZq_AmvIs53n-V0ZYUTwDafCm9-vEeLC1B7A0sxpv5xRx04t4gHRD_aGnvw/exec';
+function run(fn, ...args) {
+  if (window.google && google.script && google.script.run) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  }
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: ไม่ต้อง preflight
+    body: JSON.stringify({ fn, args })
+  }).then(r => { if (!r.ok) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + r.status + ')'); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.error); return j.result; });
+}
+let toastTimer;
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  if (err) toastTimer = setTimeout(hideToast, 3500);
+}
+function hideToast() { $('#toast').classList.remove('show'); }
+function showErr(e) { toast('ผิดพลาด: ' + (e && e.message ? e.message : e), true); setWorking(false); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function isoToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function thaiDate(iso) {
+  const m = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const [y, mo, d] = iso.split('-').map(Number);
+  return `${d} ${m[mo - 1]} ${y + 543}`;
+}
+function fmtNum(n) { const v = parseFloat(n); return isNaN(v) ? String(n || '') : v.toLocaleString('en-US', { maximumFractionDigits: 3 }); }
+function fromBase64(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function toBase64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+</script>
+</body>
+</html>
