@@ -227,16 +227,56 @@ textarea.in{resize:vertical;min-height:84px}
 .loading{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted);padding:40px 0;font-size:15px}
 
 /* ---------- History ---------- */
-.search{margin-bottom:14px}
-.hist{display:grid;gap:10px}
-.h-row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
-.h-row img,.h-row .ph{width:44px;height:44px;border-radius:50%;flex:none;background:var(--field)}
-.h-main{min-width:0;flex:1}
-.h-main b{font-size:16px}
-.h-main div{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;background:#fff4e5;color:#b25e00;flex:none}
-.h-row a{flex:none;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
-.h-row .h-del{margin-left:0;flex:none}
+/* หน้าประวัติ: ใช้ความกว้างเต็มจอ */
+body.wide .wrap,body.wide .nav-in{max-width:none}
+body.wide .wrap{padding:24px clamp(16px,2.5vw,40px) 48px}
+.hist-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 16px}
+.hist-head h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.025em;margin:0 0 4px;font-weight:700}
+.hist-head p{margin:0;color:var(--muted);font-size:15px}
+.hist-refresh{padding:10px 16px;font-size:15px}
+.hist-refresh svg{width:18px;height:18px}
+.hist-tools{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.search-box{position:relative;flex:1 1 320px;max-width:520px}
+.search-box svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search-box .in{padding-left:42px}
+.hist-filter{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+.hist-filter::-webkit-scrollbar{display:none}
+.hist-filter .chip{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:6px 12px 6px 8px}
+.hist-filter .chip img{width:20px;height:20px;border-radius:50%;background:#fff}
+.hist-filter .chip .n{font-size:12px;opacity:.7;font-weight:600}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:stretch}
+.h-card{position:relative;display:flex;flex-direction:column;gap:12px;border-radius:20px;padding:16px 16px 14px 18px;overflow:hidden;animation:pop .3s var(--ease)}
+.h-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c,#c7ccd6)}
+.h-top{display:flex;align-items:center;gap:12px;min-width:0}
+.h-top img,.h-top .ph{width:42px;height:42px;border-radius:50%;flex:none;background:var(--field)}
+.h-id{min-width:0;flex:1}
+.h-id b{display:block;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-id span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;background:#fff4e5;color:#b25e00;flex:none;white-space:nowrap}
+.status.ok{background:#e8f7ee;color:#1f7a3a}
+.h-meta{display:grid;gap:6px;margin:0;font-size:14px}
+.h-meta div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px}
+.h-meta dt{color:var(--muted);font-size:13px}
+.h-meta dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.7)}
+.h-foot .cnt{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:3px 10px}
+.h-foot .btn{padding:8px 14px;font-size:14px;margin-left:auto;text-decoration:none}
+.h-foot .btn svg{width:16px;height:16px}
+.h-foot .h-del{margin-left:0;flex:none}
+.h-empty{grid-column:1/-1}
+.hist .h-card{margin:0}
+@media (max-width:640px){
+  body.wide .wrap{padding:16px 12px 40px}
+  .hist-head{align-items:center}
+  .hist-refresh span{display:none}
+  .hist-refresh{padding:10px}
+  .hist-tools{gap:10px}
+  .search-box{flex-basis:100%;max-width:none}
+  .hist-filter{flex-basis:100%}
+  .hist{grid-template-columns:1fr;gap:12px}
+  .h-foot .btn{padding:10px 16px}
+  .h-foot .h-del{width:42px;height:42px}
+}
 
 /* =====================================================================
    Theme: Glass (การ์ด/แถบ โปร่งแสง) + Neumorphism (ช่องกรอกยุบ / ปุ่มนูน)
@@ -480,8 +520,18 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 
   <!-- ================= HISTORY ================= -->
   <div id="viewHist" class="hidden">
-    <div class="hero"><h1>ประวัติการเบิก</h1><p>50 รายการล่าสุด</p></div>
-    <input class="in search" id="histSearch" placeholder="ค้นหาเลขที่ / บริษัท / ลูกค้า" oninput="renderHistory()">
+    <div class="hist-head">
+      <div><h1>ประวัติการเบิก</h1><p id="histSub">กำลังโหลด...</p></div>
+      <button type="button" class="btn btn-tint hist-refresh" onclick="loadHistory()" title="โหลดใหม่">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>รีเฟรช</span></button>
+    </div>
+    <div class="hist-tools">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="in" id="histSearch" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ผู้เบิก วัตถุประสงค์" oninput="renderHistory()">
+      </div>
+      <div class="chips hist-filter" id="histFilter"></div>
+    </div>
     <div class="hist" id="hist"></div>
   </div>
 </div>
@@ -1183,24 +1233,55 @@ function showTab(t) {
   $('#bar').classList.toggle('hidden', t !== 'form');
   $('#tabForm').classList.toggle('on', t === 'form');
   $('#tabHist').classList.toggle('on', t === 'hist');
+  document.body.classList.toggle('wide', t === 'hist');
   window.scrollTo({ top: 0 });
-  if (t === 'hist') {
-    $('#hist').innerHTML = '<div class="loading"><div class="spin"></div>กำลังโหลด...</div>';
-    run('getHistory', 50).then(rows => { HISTORY = rows; renderHistory(); }).catch(showErr);
-  }
+  if (t === 'hist') loadHistory();
 }
+
+let HIST_FILTER = '';
+function loadHistory() {
+  $('#histSub').textContent = 'กำลังโหลด...';
+  $('#hist').innerHTML = '<div class="loading h-empty"><div class="spin"></div>กำลังโหลด...</div>';
+  run('getHistory', 200).then(rows => { HISTORY = rows; renderHistory(); }).catch(showErr);
+}
+
 function renderHistory() {
+  // ตัวกรองบริษัท
+  const counts = {};
+  HISTORY.forEach(r => { counts[r.company || ''] = (counts[r.company || ''] || 0) + 1; });
+  const filters = [{ key: '', label: 'ทั้งหมด', n: HISTORY.length }]
+    .concat(INIT.companies.filter(c => counts[c.name]).map(c => ({ key: c.name, label: c.prefix, n: counts[c.name], logo: logoOf(c), color: c.color })))
+    .concat(counts[''] ? [{ key: '__none', label: 'ไม่ระบุบริษัท', n: counts[''] }] : []);
+  if (!filters.some(f => f.key === HIST_FILTER)) HIST_FILTER = '';
+  $('#histFilter').innerHTML = filters.map(f =>
+    `<button type="button" class="chip${f.key === HIST_FILTER ? ' on' : ''}" data-key="${esc(f.key)}">${f.logo ? `<img src="${f.logo}" alt="">` : ''}${esc(f.label)} <span class="n">${f.n}</span></button>`).join('');
+
   const q = $('#histSearch').value.trim().toLowerCase();
-  const rows = HISTORY.filter(r => !q || [r.docNo, r.company, r.customer, r.requester].join(' ').toLowerCase().includes(q));
+  const rows = HISTORY.filter(r =>
+    (!HIST_FILTER || (HIST_FILTER === '__none' ? !r.company : r.company === HIST_FILTER)) &&
+    (!q || [r.docNo, r.company, r.customer, r.requester, r.purpose].join(' ').toLowerCase().includes(q)));
+  $('#histSub').textContent = rows.length === HISTORY.length ? `ทั้งหมด ${HISTORY.length} ใบ` : `แสดง ${rows.length} จาก ${HISTORY.length} ใบ`;
+
   $('#hist').innerHTML = rows.length ? rows.map(r => {
     const c = INIT.companies.find(x => x.name === r.company), logo = logoOf(c);
-    return `<div class="h-row">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
-      <div class="h-main"><b>${esc(r.docNo)}</b><div>${esc(r.docDate)} · ${esc(r.count)} รายการ${r.customer ? ' · ' + esc(r.customer) : ''}</div></div>
-      ${r.status ? `<span class="status" ${/อนุมัติแล้ว|จัดส่ง|เสร็จ/.test(r.status) ? 'style="background:#e8f7ee;color:#1f7a3a"' : ''}>${esc(r.status)}</span>` : ''}
-      ${r.pdf ? `<a href="${esc(r.pdf)}" target="_blank">PDF</a>` : ''}
-      <button type="button" class="icon-btn h-del" data-doc="${esc(r.docNo)}" title="ลบใบเบิกนี้" aria-label="ลบ ${esc(r.docNo)}">${ICON.trash}</button></div>`;
-  }).join('') : '<div class="loading">ไม่พบรายการ</div>';
+    const ok = /อนุมัติแล้ว|จัดส่ง|เสร็จ/.test(r.status || '');
+    const meta = [['ลูกค้า', r.customer], ['ผู้เบิก', r.requester], ['วัตถุประสงค์', r.purpose]].filter(m => m[1]);
+    return `<article class="card h-card" style="--c:${c ? c.color : '#c7ccd6'}">
+      <div class="h-top">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
+        <div class="h-id"><b>${esc(r.docNo)}</b><span>${esc(r.docDate)}${c ? ' · ' + esc(c.prefix) : ''}</span></div>
+        ${r.status ? `<span class="status${ok ? ' ok' : ''}">${esc(r.status)}</span>` : ''}</div>
+      ${meta.length ? `<dl class="h-meta">${meta.map(m => `<div><dt>${m[0]}</dt><dd title="${esc(m[1])}">${esc(m[1])}</dd></div>`).join('')}</dl>` : ''}
+      <div class="h-foot"><span class="cnt">${esc(r.count)} รายการ</span>
+        ${r.pdf ? `<a class="btn btn-tint" href="${esc(r.pdf)}" target="_blank">${ICON.doc}PDF</a>` : '<span style="margin-left:auto"></span>'}
+        <button type="button" class="icon-btn h-del" data-doc="${esc(r.docNo)}" title="ลบใบเบิกนี้" aria-label="ลบ ${esc(r.docNo)}">${ICON.trash}</button></div>
+    </article>`;
+  }).join('') : '<div class="loading h-empty">ไม่พบรายการ</div>';
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('#histFilter .chip'); if (!b) return;
+  HIST_FILTER = b.dataset.key; renderHistory();
+});
 
 document.addEventListener('click', e => {
   const b = e.target.closest('.h-del'); if (!b) return;
