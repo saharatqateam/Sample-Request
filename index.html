@@ -123,20 +123,25 @@ textarea.in{resize:vertical;min-height:84px}
 .item .in:focus{box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--accent-ring)}
 .item{padding:12px 14px 14px;margin-bottom:10px}
 .item .item-h{margin-bottom:8px}
-.item .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
-.item .f label{margin-bottom:3px;font-size:12px}
-.item .in{padding:9px 12px}
-.item .stepper button{width:34px}
-.item .span2{grid-column:span 2}
-.item .remark{grid-column:1/-1}
+/* รายการสินค้า: แถว 1 = รหัส + ชื่อสินค้า (ช่องยาว อ่านง่าย) / แถว 2 = Lot จำนวน หน่วย ปริมาณ / แถว 3 = หมายเหตุ */
+.item .fields{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 12px}
+.item .f label{margin-bottom:4px;font-size:12px}
+.item .in{padding:10px 12px}
+.item .stepper button{width:36px}
+.item .c-code{grid-column:span 3}
+.item .c-name{grid-column:span 9}
+.item .c-lot,.item .c-qty,.item .c-unit,.item .c-size{grid-column:span 3}
+.item .c-remark{grid-column:1/-1}
+.item .name-in{font-size:17px;font-weight:500;padding:11px 14px}
+.pair{display:flex;gap:6px}
+.pair .in:first-child{flex:1.1;min-width:0}
+.pair .in:last-child{flex:1;min-width:0}
 .item .pill{margin-top:8px}
-/* จอกว้าง: 2 แถวต่อรายการ */
-@media (min-width:1100px){
-  .item .fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
-  .item .span2{grid-column:auto}
-  .item .remark{grid-column:span 3}
+@media (max-width:760px){
+  .item .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item .c-code,.item .c-name,.item .c-remark{grid-column:1/-1}
+  .item .c-lot,.item .c-qty,.item .c-unit,.item .c-size{grid-column:span 1}
 }
-@media (max-width:760px){.item .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.item .span2,.item .m-full{grid-column:1/-1}}
 .stepper{display:flex;background:#fff;border-radius:var(--r-md);overflow:hidden}
 .stepper .in{text-align:center;padding-left:4px;padding-right:4px;border-radius:0;-moz-appearance:textfield}
 .stepper .in::-webkit-inner-spin-button{display:none}
@@ -233,6 +238,120 @@ textarea.in{resize:vertical;min-height:84px}
 .h-row a{flex:none;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 .h-row .h-del{margin-left:0;flex:none}
 
+/* =====================================================================
+   Theme: Glass (การ์ด/แถบ โปร่งแสง) + Neumorphism (ช่องกรอกยุบ / ปุ่มนูน)
+   ===================================================================== */
+:root{
+  --bg:#e8ecf3; --field:#e8ecf3;
+  --neu-d:rgba(150,163,190,.45); --neu-l:rgba(255,255,255,.95);
+  --raise:5px 5px 12px var(--neu-d),-5px -5px 12px var(--neu-l);
+  --raise-sm:3px 3px 7px var(--neu-d),-3px -3px 7px var(--neu-l);
+  --inset:inset 2px 2px 5px var(--neu-d),inset -2px -2px 5px var(--neu-l);
+  --glass:rgba(255,255,255,.52); --glass-b:rgba(255,255,255,.8);
+  --glass-shadow:0 12px 32px rgba(40,55,90,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+body{
+  background:
+    radial-gradient(900px 520px at -5% -10%, color-mix(in srgb,var(--accent) 20%,transparent), transparent 62%),
+    radial-gradient(800px 520px at 105% 0%, color-mix(in srgb,var(--accent) 12%,#c7d2fe 30%), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(255,255,255,.7), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+.nav{background:rgba(232,236,243,.55);border-bottom:1px solid rgba(255,255,255,.6)}
+.seg{background:var(--field);box-shadow:var(--inset)}
+.seg button.on{background:#f4f6fa;box-shadow:var(--raise-sm)}
+
+/* การ์ดกระจก */
+.card,.h-row{background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.card{margin-bottom:16px}
+.tag{background:rgba(255,255,255,.65)}
+.step{background:var(--field);box-shadow:var(--raise-sm)}
+
+/* ช่องกรอก: ยุบลง (inset) */
+.in,.item .in{background:var(--field);box-shadow:var(--inset);border:0}
+.in:focus,.item .in:focus{background:#f3f5f9;box-shadow:var(--inset),0 0 0 2px var(--accent),0 0 0 5px var(--accent-ring)}
+.invalid .in,.in.invalid{box-shadow:var(--inset),0 0 0 2px var(--danger)!important;background:#fbeff0}
+.stepper{background:var(--field);box-shadow:var(--inset)}
+.stepper .in,.item .stepper .in{background:transparent;box-shadow:none}
+.stepper button{background:transparent}
+.stepper:focus-within{box-shadow:var(--inset),0 0 0 2px var(--accent),0 0 0 5px var(--accent-ring)}
+.switch{background:var(--field);box-shadow:var(--inset)}
+.switch input{box-shadow:inset 1px 1px 3px var(--neu-d)}
+
+/* ปุ่ม/ตัวเลือก: นูนขึ้น (raised) — เลือกแล้ว = กดยุบ */
+.chip{background:var(--field);box-shadow:var(--raise-sm);color:var(--text)}
+.chip:active{box-shadow:var(--inset)}
+.chip.on{background:var(--accent);color:#fff;box-shadow:inset 2px 2px 6px rgba(0,0,0,.22),inset -1px -1px 3px rgba(255,255,255,.25)}
+.co{background:var(--field);box-shadow:var(--raise-sm)}
+.co:hover{box-shadow:var(--raise)}
+.co.on{background:color-mix(in srgb,var(--c) 10%,var(--field));box-shadow:var(--inset),inset 0 0 0 2px var(--c)}
+.type{background:var(--field);box-shadow:var(--inset)}
+.type button.on{background:#f4f6fa;box-shadow:var(--raise-sm)}
+.btn-tint{background:var(--field);color:var(--accent);box-shadow:var(--raise-sm)}
+.btn-tint:active{box-shadow:var(--inset)}
+.btn-primary{box-shadow:4px 4px 12px color-mix(in srgb,var(--accent) 40%,transparent),-3px -3px 9px var(--neu-l)}
+.btn-plain{background:transparent}
+.add{border:0;background:var(--field);box-shadow:var(--raise-sm)}
+.add:hover{background:var(--field);box-shadow:var(--raise)}
+.add:active{box-shadow:var(--inset)}
+.icon-btn:hover{background:var(--field);box-shadow:var(--raise-sm)}
+.pill{background:rgba(255,255,255,.6)}
+
+/* การ์ดสินค้าแต่ละรายการ: แผ่นนูนในการ์ดกระจก */
+.item{background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.7);box-shadow:var(--raise-sm);border-radius:18px}
+.num{box-shadow:2px 2px 6px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* แถบล่าง / sheet */
+.bar{background:rgba(232,236,243,.62);border-top:1px solid rgba(255,255,255,.7)}
+.sheet{background:rgba(242,245,250,.9);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--glass-b)}
+.paper{background:var(--field);box-shadow:var(--inset)}
+.stats{background:var(--field);box-shadow:var(--inset)}
+.sum .logo{box-shadow:var(--raise)}
+
+/* ---------- วัตถุประสงค์ (compact) ---------- */
+.purpose-top{display:flex;align-items:center;gap:10px}
+.purpose-top h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em;white-space:nowrap}
+.purpose-top .in{flex:1;min-width:0;padding:10px 14px}
+.purpose-chips{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -4px -4px;padding:4px 4px 8px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.purpose-chips::-webkit-scrollbar{display:none}
+.companies{grid-template-columns:repeat(2,minmax(0,1fr))}
+.purpose-chips .chip{flex:none;font-size:13px;padding:6px 13px;display:inline-flex;align-items:center;gap:5px}
+.purpose-chips .chip svg{width:13px;height:13px;opacity:.7}
+@media (max-width:640px){
+  .purpose-top{flex-wrap:wrap}
+  .purpose-top .in{flex-basis:100%}
+}
+
+.cust-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:640px){.cust-grid{grid-template-columns:1fr 1fr}.cust-grid .f:first-child{grid-column:1/-1}}
+textarea.in{min-height:72px}
+
+/* ---------- ผู้เบิก ---------- */
+.req-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr)}
+@media (max-width:640px){.req-grid{grid-template-columns:1fr 1fr}.req-grid .f:first-child{grid-column:1/-1}}
+
+/* ---------- ส่วนที่พับได้: ระยะขอบให้เท่ากันทุกด้าน ---------- */
+details.more[open]{padding-bottom:20px}
+details.more>.fields:last-child{margin-bottom:0}
+details.more>.more-hint{margin:-2px 22px 12px}
+@media (max-width:640px){details.more>.more-hint{margin:-2px 18px 12px}details.more[open]{padding-bottom:18px}}
+details.more>summary:hover{background:rgba(255,255,255,.35)}
+
+/* ---------- สัดส่วนโดยรวม ---------- */
+.card-h{margin-bottom:14px}
+.f label{margin-bottom:5px}
+@media (max-width:640px){
+  .card{padding:16px;border-radius:20px}
+  .card.compact{padding:14px 14px}
+  .hero h1{font-size:30px}
+  .hero p{font-size:15px;margin-bottom:18px}
+  .item{padding:12px}
+  .item .name-in{font-size:16px}
+}
+
 /* ---------- Print ---------- */
 #printArea{display:none}
 @media print{
@@ -267,16 +386,13 @@ textarea.in{resize:vertical;min-height:84px}
           <div class="companies" id="companies"></div>
         </section>
 
-        <section class="card compact">
-          <div class="card-h"><span class="step">2</span><h2>วัตถุประสงค์ของการเบิก</h2><span class="tag">ไม่บังคับ</span></div>
-          <div class="chips purpose-chips" id="purposeChips">
-            <button type="button" class="chip" data-v="ทดลองปลูก / แปลงสาธิต">ทดลองปลูก / แปลงสาธิต</button>
-            <button type="button" class="chip" data-v="ลูกค้าขอตัวอย่าง">ลูกค้าขอตัวอย่าง</button>
-            <button type="button" class="chip" data-v="ทดสอบคุณภาพ / ความงอก">ทดสอบคุณภาพ / ความงอก</button>
-            <button type="button" class="chip" data-v="ออกบูธ / งานแสดงสินค้า">ออกบูธ / งานแสดงสินค้า</button>
-            <button type="button" class="chip" data-v="เปลี่ยน / ชดเชยสินค้า">เปลี่ยน / ชดเชยสินค้า</button>
+        <section class="card compact purpose-card">
+          <div class="purpose-top">
+            <span class="step">2</span><h2>วัตถุประสงค์</h2>
+            <input class="in" name="purpose" id="purpose" list="dlPurpose" placeholder="แตะตัวเลือกด้านล่าง หรือพิมพ์เอง (ไม่บังคับ)">
           </div>
-          <input class="in" name="purpose" id="purpose" placeholder="เลือกด้านบน หรือพิมพ์วัตถุประสงค์เอง" style="margin-top:10px">
+          <div class="chips purpose-chips" id="purposeChips"></div>
+          <datalist id="dlPurpose"></datalist>
         </section>
 
         <section class="card" id="itemsCard">
@@ -286,9 +402,9 @@ textarea.in{resize:vertical;min-height:84px}
         </section>
 
         <section class="card">
-          <div class="card-h"><span class="step">4</span><h2>ผู้เบิก</h2><span class="tag">ไม่บังคับ · จำไว้ให้ครั้งหน้า</span></div>
-          <div class="fields three">
-            <div class="f"><label>ชื่อผู้เบิก</label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล"></div>
+          <div class="card-h"><span class="step">4</span><h2>ผู้เบิก</h2><span class="tag req">จำเป็น</span><span class="right">ระบบจำไว้ให้ครั้งหน้า</span></div>
+          <div class="fields req-grid">
+            <div class="f" id="fRequester"><label>ชื่อผู้เบิก <b>*</b></label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล" autocomplete="name"></div>
             <div class="f"><label>แผนก / บริษัท</label><input class="in" name="requesterDept" placeholder="เช่น ฝ่ายขาย"></div>
             <div class="f"><label>วันที่</label><input class="in" type="date" name="docDate"></div>
           </div>
@@ -296,13 +412,14 @@ textarea.in{resize:vertical;min-height:84px}
 
         <section class="card">
           <div class="card-h"><span class="step">5</span><h2>ส่งถึง</h2><span class="tag">ไม่บังคับ</span></div>
-          <div class="fields">
-            <div class="f"><label>ลูกค้า / ชื่อ</label><input class="in" name="customerName" list="dlCustomers" placeholder="พิมพ์เพื่อเลือกลูกค้าที่เคยส่ง"></div>
+          <div class="fields cust-grid">
+            <div class="f"><label>ลูกค้า / ชื่อ</label><input class="in" name="customerName" list="dlCustomers" placeholder="พิมพ์เพื่อเลือกลูกค้าเดิม"></div>
             <div class="f"><label>บริษัท / ร้านค้า</label><input class="in" name="customerCompany"></div>
-            <div class="f full"><label>ที่อยู่</label><textarea class="in" name="customerAddress" rows="2"></textarea></div>
             <div class="f"><label>โทรศัพท์</label><input class="in" name="customerPhone" type="tel" inputmode="tel"></div>
+            <div class="f full"><label>ที่อยู่</label><textarea class="in" name="customerAddress" rows="2"></textarea></div>
           </div>
           <label class="switch" style="margin:14px 0 0">จัดส่งไปที่อยู่อื่น (ไม่ใช่ที่อยู่ลูกค้า)<input type="checkbox" id="diffShip"></label>
+          <p class="hint" id="shipHint" style="margin:8px 2px 0">ระบบใช้ที่อยู่ ชื่อ และเบอร์ลูกค้าเป็นที่อยู่จัดส่งให้อัตโนมัติ</p>
           <div class="fields hidden" id="shipFields" style="margin-top:12px">
             <div class="f full"><label>ที่อยู่ในการจัดส่ง</label><textarea class="in" name="shipAddress" rows="2"></textarea></div>
             <div class="f full"><label>ติดต่อ ชื่อ / โทรศัพท์</label><input class="in" name="shipContact"></div>
@@ -332,7 +449,7 @@ textarea.in{resize:vertical;min-height:84px}
 
         <details class="card more" data-more>
           <summary><span class="step">8</span><h2>ผู้ลงนาม</h2><span class="filled"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <p class="hint" style="margin:-4px 0 12px">เว้นว่างไว้เพื่อเซ็นด้วยมือได้ · ระบบจำชื่อไว้ให้ครั้งหน้า</p>
+          <p class="hint more-hint">เว้นว่างไว้เพื่อเซ็นด้วยมือได้ · ระบบจำชื่อไว้ให้ครั้งหน้า</p>
           <div class="fields three">
             <div class="f"><label>ผู้อนุมัติเบิกสินค้า (ฝ่ายขาย)</label><input class="in" name="approver"></div>
             <div class="f"><label>ผู้จัดเตรียมสินค้า (คลังสินค้า)</label><input class="in" name="preparer"></div>
@@ -446,6 +563,7 @@ const LAYOUT = {
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   copy:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   doc:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
@@ -465,8 +583,10 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.clo
 document.addEventListener('DOMContentLoaded', () => {
   F().docDate.value = isoToday();
   setCompany(null);
+  renderPurposes();
   $('#diffShip').addEventListener('change', () => {
     $('#shipFields').classList.toggle('hidden', !$('#diffShip').checked);
+    $('#shipHint').classList.toggle('hidden', $('#diffShip').checked);
     if ($('#diffShip').checked) F().shipAddress.focus();
   });
   F().docDate.addEventListener('change', updateSummary);
@@ -555,15 +675,14 @@ function addItem(focus) {
       <button type="button" class="icon-btn" title="ลบรายการ" onclick="removeItem(this)">${ICON.trash}</button>
     </div>
     <div class="fields">
-      <div class="f m-full"><label>รหัสสินค้า</label><input class="in" data-f="code" list="dlProducts" placeholder="ค้นหา"></div>
-      <div class="f span2" data-req><label>ชื่อสินค้า / ชนิด / พันธุ์ <b>*</b></label><input class="in" data-f="name"></div>
-      <div class="f m-full"><label>Lot no.</label><input class="in" data-f="lot" list="dlLot${id}" placeholder="ไม่ระบุ = -"><datalist id="dlLot${id}"></datalist></div>
-      <div class="f" data-req><label>จำนวน <b>*</b></label>
+      <div class="f c-code"><label>รหัสสินค้า</label><input class="in" data-f="code" list="dlProducts" placeholder="ค้นหารหัส"></div>
+      <div class="f c-name" data-req><label>ชื่อสินค้า / ชนิด / พันธุ์ <b>*</b></label><input class="in name-in" data-f="name" placeholder="เช่น แตงกวา F1 พันธุ์..."></div>
+      <div class="f c-lot"><label>Lot no.</label><input class="in" data-f="lot" list="dlLot${id}" placeholder="ไม่ระบุ = -"><datalist id="dlLot${id}"></datalist></div>
+      <div class="f c-qty" data-req><label>จำนวน <b>*</b></label>
         <div class="stepper"><button type="button" data-step="-1">−</button><input class="in" data-f="qty" type="number" inputmode="decimal" min="0" step="any"><button type="button" data-step="1">+</button></div></div>
-      <div class="f" data-req><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="dlUnitSeed" placeholder="ซอง / ขวด"></div>
-      <div class="f"><label>ปริมาณต่อหน่วย</label><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" placeholder="เช่น 100"></div>
-      <div class="f"><label>หน่วยปริมาณ</label><input class="in" data-f="sizeUnit" list="dlSizeUnit" placeholder="กรัม / มล."></div>
-      <div class="f remark"><label>หมายเหตุ</label><input class="in" data-f="remark"></div>
+      <div class="f c-unit" data-req><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="dlUnitSeed" placeholder="ซอง / ขวด"></div>
+      <div class="f c-size"><label>ปริมาณต่อหน่วย</label><div class="pair"><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" placeholder="100"><input class="in" data-f="sizeUnit" list="dlSizeUnit" placeholder="กรัม"></div></div>
+      <div class="f c-remark"><label>หมายเหตุ</label><input class="in" data-f="remark" placeholder="ไม่บังคับ"></div>
     </div>
     <div class="pill hidden"></div>`;
   box.appendChild(div);
@@ -669,6 +788,24 @@ function updateSummary() {
   $('#sumDate').textContent = d ? 'วันที่ ' + thaiDate(d) : '';
 }
 
+/* ---------- วัตถุประสงค์: ตัวเลือกสำเร็จรูป + ที่เคยพิมพ์เอง ---------- */
+const PURPOSE_PRESETS = ['ลูกค้าขอตัวอย่าง', 'ทดลองปลูก / แปลงสาธิต', 'ทดสอบคุณภาพ / ความงอก', 'ออกบูธ / งานแสดงสินค้า', 'เปลี่ยน / ชดเชยสินค้า'];
+function getRecentPurposes() { try { return JSON.parse(localStorage.getItem('sr_purposes') || '[]'); } catch (e) { return []; } }
+function renderPurposes() {
+  const recent = getRecentPurposes().filter(p => !PURPOSE_PRESETS.includes(p));
+  const cur = $('#purpose').value.trim();
+  $('#purposeChips').innerHTML =
+    recent.map(p => `<button type="button" class="chip recent${p === cur ? ' on' : ''}" data-v="${esc(p)}" title="ใช้ล่าสุด">${ICON.clock}${esc(p)}</button>`).join('') +
+    PURPOSE_PRESETS.map(p => `<button type="button" class="chip${p === cur ? ' on' : ''}" data-v="${esc(p)}">${esc(p)}</button>`).join('');
+  $('#dlPurpose').innerHTML = [...recent, ...PURPOSE_PRESETS].map(p => `<option value="${esc(p)}">`).join('');
+}
+function savePurpose(p) {
+  if (!p) return;
+  const list = [p, ...getRecentPurposes().filter(x => x !== p)].slice(0, 6);
+  try { localStorage.setItem('sr_purposes', JSON.stringify(list)); } catch (e) { /* ignore */ }
+  renderPurposes();
+}
+
 /* ---------- จำข้อมูลที่กรอกบ่อย (เก็บในเครื่องนี้เท่านั้น) ---------- */
 const PROFILE_KEYS = ['requesterName', 'requesterDept', 'approver', 'preparer', 'issuer'];
 function loadProfile() {
@@ -702,7 +839,7 @@ function fillRecipient() {
   if (!r) return;
   ['customerCompany', 'customerAddress', 'customerPhone'].forEach(k => F()[k].value = r[k] || '');
   $('#diffShip').checked = !!r.diffShip;
-  $('#shipFields').classList.toggle('hidden', !r.diffShip);
+  $('#shipFields').classList.toggle('hidden', !r.diffShip); $('#shipHint').classList.toggle('hidden', !!r.diffShip);
   F().shipAddress.value = r.diffShip ? r.shipAddress || '' : '';
   F().shipContact.value = r.diffShip ? r.shipContact || '' : '';
 }
@@ -741,7 +878,7 @@ function collect() {
   };
 }
 
-// บังคับเฉพาะรายละเอียดสินค้า: ชื่อ, Lot, จำนวน, หน่วย
+// ช่องบังคับ: รายละเอียดสินค้า (ชื่อ, จำนวน, หน่วย) + ชื่อผู้เบิก
 function validate() {
   let first = null, msg = '';
   document.querySelectorAll('#items .item').forEach((div, i) => {
@@ -753,8 +890,11 @@ function validate() {
       if (bad && !first) { first = el; msg = `รายการที่ ${i + 1}: กรุณากรอก${label}`; }
     });
   });
+  const req = F().requesterName, noReq = !req.value.trim();
+  $('#fRequester').classList.toggle('invalid', noReq);
+  if (noReq && !first) { first = req; msg = 'กรุณากรอกชื่อผู้เบิก'; }
   if (first) {
-    first.closest('.item').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    (first.closest('.item') || first).scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => first.focus({ preventScroll: true }), 350);
   }
   return msg;
@@ -790,6 +930,7 @@ async function ensureSaved(d) {
   SAVED = rec;
   saveProfile(d);
   saveRecipient(d);
+  savePurpose(d.purpose);
   hideToast();
   return rec;
 }
@@ -851,7 +992,7 @@ function newForm() {
   f.docDate.value = isoToday();
   document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
   $('#otherWrap').classList.add('hidden');
-  $('#diffShip').checked = false; $('#shipFields').classList.add('hidden');
+  $('#diffShip').checked = false; $('#shipFields').classList.add('hidden'); $('#shipHint').classList.remove('hidden'); renderPurposes();
   document.querySelectorAll('details[data-more]').forEach(d => d.open = false);
   $('#items').innerHTML = '';
   SAVED = null;
