@@ -369,6 +369,19 @@ body{
 @media (max-width:640px){.cust-grid{grid-template-columns:1fr 1fr}.cust-grid .f:first-child{grid-column:1/-1}}
 textarea.in{min-height:72px}
 
+/* ---------- ส่งอีเมลเพิ่ม ---------- */
+.mobile-only{display:none}
+@media (max-width:1023px){.mobile-only{display:block}}
+.sum .mail-f{text-align:left;margin:0 0 16px}
+.mail-f label{display:flex;align-items:center;gap:6px}
+.mail-f .opt{font-size:11px;color:var(--muted);background:rgba(255,255,255,.65);border-radius:20px;padding:1px 8px;font-weight:500}
+.mail-note{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.mail-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font-size:14px;color:var(--muted);
+  background:var(--field);box-shadow:var(--inset);border-radius:14px;padding:10px 14px;text-align:left;max-width:100%}
+.mail-status.ok{color:#1f7a3a}
+.mail-status.err{color:var(--danger)}
+.mail-status svg{width:18px;height:18px;flex:none}
+
 /* ---------- ผู้เบิก ---------- */
 .req-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr)}
 @media (max-width:640px){.req-grid{grid-template-columns:1fr 1fr}.req-grid .f:first-child{grid-column:1/-1}}
@@ -496,6 +509,15 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <div class="f"><label>ผู้ออกเอกสาร / บิลส่งของ (บัญชี)</label><input class="in" name="issuer"></div>
           </div>
         </details>
+
+        <!-- มือถือ/แท็บเล็ต: ช่องส่งอีเมลเพิ่ม (บนคอมอยู่ในแผงสรุปด้านขวา) -->
+        <section class="card compact mobile-only">
+          <div class="card-h"><span class="step">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <h2>ส่งอีเมลเพิ่มถึง</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป เพื่อขออนุมัติ">
+            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div></div>
+        </section>
       </form>
 
       <aside class="aside">
@@ -507,6 +529,11 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <div><b id="stAll">0</b>รายการ</div>
             <div><b id="stSeed">0</b>เมล็ดพันธุ์</div>
             <div><b id="stBio">0</b>ไบโอ</div>
+          </div>
+          <div class="f mail-f">
+            <label>ส่งอีเมลเพิ่มถึง <span class="opt">ไม่บังคับ</span></label>
+            <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
+            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div>
           </div>
           <div class="btn-col">
             <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>บันทึกและพิมพ์</button>
@@ -856,6 +883,18 @@ function savePurpose(p) {
   renderPurposes();
 }
 
+/* ---------- อีเมลส่งเพิ่ม (มี 2 ช่อง: แผงขวาบนคอม / การ์ดท้ายฟอร์มบนมือถือ — ซิงค์กัน) ---------- */
+const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/;
+function extraEmail() {
+  const v = [...document.querySelectorAll('.extra-email')].map(i => i.value.trim()).find(Boolean);
+  return v || '';
+}
+document.addEventListener('input', e => {
+  if (!e.target.classList.contains('extra-email')) return;
+  document.querySelectorAll('.extra-email').forEach(i => { if (i !== e.target) i.value = e.target.value; });
+  document.querySelectorAll('.mail-f').forEach(f => f.classList.remove('invalid'));
+});
+
 /* ---------- ชื่อผู้เบิก / ผู้ลงนาม: ไม่จำไว้ ให้พิมพ์เองทุกครั้ง ---------- */
 function clearProfile() {
   try { localStorage.removeItem('sr_profile'); } catch (e) { /* ignore */ } // ลบข้อมูลที่เคยจำไว้จากเวอร์ชันก่อน
@@ -916,6 +955,7 @@ function collect() {
     carrierOther: g('carrierOther'),
     trackingNo: g('trackingNo'), details: g('details'), note: g('note'),
     approver: g('approver'), preparer: g('preparer'), issuer: g('issuer'),
+    extraEmail: extraEmail(),
     items: [...document.querySelectorAll('#items .item')].map(readItem).map(it => ({ ...it, lot: it.lot || '-' }))
   };
 }
@@ -935,6 +975,12 @@ function validate() {
   const req = F().requesterName, noReq = !req.value.trim();
   $('#fRequester').classList.toggle('invalid', noReq);
   if (noReq && !first) { first = req; msg = 'กรุณากรอกชื่อผู้เบิก'; }
+  const em = extraEmail(), badEm = !!em && !EMAIL_RE.test(em);
+  document.querySelectorAll('.mail-f').forEach(f => f.classList.toggle('invalid', badEm));
+  if (badEm && !first) {
+    first = [...document.querySelectorAll('.extra-email')].find(i => i.offsetParent !== null);
+    msg = 'อีเมลที่ส่งเพิ่มไม่ถูกต้อง';
+  }
   if (first) {
     (first.closest('.item') || first).scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => first.focus({ preventScroll: true }), 350);
@@ -1012,23 +1058,43 @@ function openDone(rec, kind) {
     <div class="done-icon">${ICON.check}</div>
     <div class="docno">${esc(rec.docNo)}</div>
     <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
+    <div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลแจ้งเตือน...</div>
     <div class="actions">
       <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
       <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
       <a class="btn btn-plain full" id="driveLink" style="text-decoration:none;pointer-events:none;opacity:.5" target="_blank"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังเก็บไฟล์ใน Google Drive</a>
       <button class="btn btn-primary full" onclick="newForm()">สร้างใบเบิกใหม่</button>
     </div>`);
-  rec.upload.then(() => {
+  rec.upload.then(s => {
+    showMailStatus(s);
     const a = $('#driveLink'); if (!a) return;
     a.href = rec.url; a.style.pointerEvents = ''; a.style.opacity = '';
     a.innerHTML = ICON.ext + 'เปิดไฟล์ใน Google Drive';
-  }).catch(err => { const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err); });
+  }).catch(err => {
+    const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err);
+    showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' });
+  });
+}
+
+/** แสดงผลการส่งอีเมลแจ้งเตือน (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
+function showMailStatus(s) {
+  const el = $('#mailStatus');
+  const ok = s && s.emailed;
+  const msg = ok ? 'ส่งอีเมลแจ้งเตือนแล้ว ถึง ' + (s.emailTo || []).join(', ')
+    : 'ส่งอีเมลแจ้งเตือนไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
+  if (el) {
+    el.className = 'mail-status ' + (ok ? 'ok' : 'err');
+    el.innerHTML = (ok ? ICON.check : ICON.close) + '<span>' + esc(msg) + '</span>';
+  }
+  toast(ok ? '📧 ' + msg : msg, !ok);
+  if (ok) setTimeout(hideToast, 3500);
 }
 
 function newForm() {
   closeSheet();
   const f = F();
   f.reset();
+  document.querySelectorAll('.extra-email').forEach(i => i.value = '');
   // ชื่อผู้เบิก / ผู้ลงนาม ว่างให้พิมพ์เอง
   f.docDate.value = isoToday();
   document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
