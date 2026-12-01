@@ -211,6 +211,7 @@ textarea.in{resize:vertical;min-height:84px}
 .h-main div{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status{font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;background:#fff4e5;color:#b25e00;flex:none}
 .h-row a{flex:none;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+.h-row .h-del{margin-left:0;flex:none}
 
 /* ---------- Print ---------- */
 #printArea{display:none}
@@ -503,7 +504,7 @@ function addItem(focus) {
     <div class="fields">
       <div class="f m-full"><label>รหัสสินค้า</label><input class="in" data-f="code" list="dlProducts" placeholder="ค้นหา"></div>
       <div class="f span2" data-req><label>ชื่อสินค้า / ชนิด / พันธุ์ <b>*</b></label><input class="in" data-f="name"></div>
-      <div class="f m-full" data-req><label>Lot no. <b>*</b></label><input class="in" data-f="lot" list="dlLot${id}"><datalist id="dlLot${id}"></datalist></div>
+      <div class="f m-full"><label>Lot no.</label><input class="in" data-f="lot" list="dlLot${id}" placeholder="ไม่ระบุ = -"><datalist id="dlLot${id}"></datalist></div>
       <div class="f" data-req><label>จำนวน <b>*</b></label>
         <div class="stepper"><button type="button" data-step="-1">−</button><input class="in" data-f="qty" type="number" inputmode="decimal" min="0" step="any"><button type="button" data-step="1">+</button></div></div>
       <div class="f" data-req><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="dlUnitSeed" placeholder="ซอง / ขวด"></div>
@@ -618,7 +619,7 @@ function collect() {
     carrierOther: g('carrierOther'),
     trackingNo: g('trackingNo'), details: g('details'), note: g('note'),
     approver: g('approver'), preparer: g('preparer'), issuer: g('issuer'),
-    items: [...document.querySelectorAll('#items .item')].map(readItem)
+    items: [...document.querySelectorAll('#items .item')].map(readItem).map(it => ({ ...it, lot: it.lot || '-' }))
   };
 }
 
@@ -627,7 +628,7 @@ function validate() {
   let first = null, msg = '';
   document.querySelectorAll('#items .item').forEach((div, i) => {
     const q = f => div.querySelector(`[data-f=${f}]`);
-    [['name', 'ชื่อสินค้า'], ['lot', 'Lot no.'], ['qty', 'จำนวน'], ['unit', 'หน่วย']].forEach(([f, label]) => {
+    [['name', 'ชื่อสินค้า'], ['qty', 'จำนวน'], ['unit', 'หน่วย']].forEach(([f, label]) => {
       const el = q(f), v = el.value.trim();
       const bad = f === 'qty' ? !(parseFloat(v) > 0) : !v;
       el.closest('.f').classList.toggle('invalid', bad);
@@ -934,9 +935,32 @@ function renderHistory() {
     return `<div class="h-row">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
       <div class="h-main"><b>${esc(r.docNo)}</b><div>${esc(r.docDate)} · ${esc(r.count)} รายการ${r.customer ? ' · ' + esc(r.customer) : ''}</div></div>
       ${r.status ? `<span class="status" ${/อนุมัติแล้ว|จัดส่ง|เสร็จ/.test(r.status) ? 'style="background:#e8f7ee;color:#1f7a3a"' : ''}>${esc(r.status)}</span>` : ''}
-      ${r.pdf ? `<a href="${esc(r.pdf)}" target="_blank">PDF</a>` : ''}</div>`;
+      ${r.pdf ? `<a href="${esc(r.pdf)}" target="_blank">PDF</a>` : ''}
+      <button type="button" class="icon-btn h-del" data-doc="${esc(r.docNo)}" title="ลบใบเบิกนี้" aria-label="ลบ ${esc(r.docNo)}">${ICON.trash}</button></div>`;
   }).join('') : '<div class="loading">ไม่พบรายการ</div>';
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.h-del'); if (!b) return;
+  const r = HISTORY.find(x => x.docNo === b.dataset.doc); if (!r) return;
+  openSheet(`<div class="sheet-h"><h3>ลบใบเบิก?</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <p style="margin:0 0 6px;font-size:18px"><b>${esc(r.docNo)}</b></p>
+    <p style="margin:0;color:var(--muted)">${esc(r.docDate)} · ${esc(r.count)} รายการ${r.customer ? ' · ' + esc(r.customer) : ''}</p>
+    <p style="margin:14px 0 0;color:var(--muted);font-size:14px">ข้อมูลในชีต "ใบเบิก" และ "รายการสินค้า" ของใบนี้จะถูกลบ และไฟล์ PDF จะถูกย้ายไปถังขยะใน Google Drive (กู้คืนได้ภายใน 30 วัน)</p>
+    <div class="actions">
+      <button class="btn btn-tint" onclick="closeSheet()">ยกเลิก</button>
+      <button class="btn" id="btnConfirmDel" style="background:var(--danger);color:#fff">${ICON.trash}ลบ</button>
+    </div>`);
+  $('#btnConfirmDel').onclick = async () => {
+    const btn = $('#btnConfirmDel'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังลบ...';
+    try {
+      await run('deleteRequest', r.docNo);
+      HISTORY = HISTORY.filter(x => x.docNo !== r.docNo);
+      closeSheet(); renderHistory();
+      toast('ลบ ' + r.docNo + ' แล้ว'); setTimeout(hideToast, 2500);
+    } catch (err) { closeSheet(); showErr(err); }
+  };
+});
 
 /* ================= utils ================= */
 // เปิดใน Apps Script ใช้ google.script.run / เปิดจากเว็บภายนอก (GitHub Pages) เรียกผ่าน JSON API
