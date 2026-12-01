@@ -55,6 +55,24 @@ button{cursor:pointer}
 .tag{font-size:12px;color:var(--muted);background:var(--field);border-radius:20px;padding:2px 9px;font-weight:500}
 .tag.req{color:var(--accent);background:var(--accent-soft)}
 .card-h .right{margin-left:auto;font-size:13px;color:var(--muted)}
+.step{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:inline-grid;place-items:center;flex:none;align-self:center;transition:background .4s var(--ease),color .4s var(--ease)}
+.card-h{align-items:center}
+/* ส่วนที่พับได้ */
+details.more{padding:0}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:18px 22px;cursor:pointer;user-select:none;border-radius:var(--r-lg)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em}
+details.more>summary:hover{background:rgba(0,0,0,.02)}
+details.more .chev{width:20px;height:20px;margin-left:auto;color:var(--muted);transition:transform .25s var(--ease);flex:none}
+details.more[open] .chev{transform:rotate(180deg)}
+details.more .filled{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:2px 9px;font-weight:500}
+details.more .filled:empty{display:none}
+details.more>*:not(summary){margin-left:22px;margin-right:22px}
+details.more>.fields:last-child{margin-bottom:22px}
+details.more[open]>summary{padding-bottom:12px}
+.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.fields.three{grid-template-columns:1fr}details.more>summary{padding:16px 18px}details.more>*:not(summary){margin-left:18px;margin-right:18px}}
+.purpose-chips .chip{font-size:13.5px;padding:7px 14px}
 
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fields .full{grid-column:1/-1}
@@ -97,6 +115,8 @@ textarea.in{resize:vertical;min-height:84px}
 .type button.on[data-v="เมล็ดพันธุ์"]{color:#1f7a3a}
 .type button.on[data-v="ไบโอ"]{color:#7b3fbf}
 .icon-btn{margin-left:auto;border:0;background:transparent;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s}
+.icon-btn+.icon-btn{margin-left:0}
+.item-h .icon-btn[title^="ทำซ้ำ"]:hover{color:var(--accent);background:var(--accent-soft)}
 .icon-btn:hover{background:rgba(0,0,0,.06);color:var(--danger)}
 .icon-btn svg{width:18px;height:18px}
 .item .in{background:#fff}
@@ -237,25 +257,37 @@ textarea.in{resize:vertical;min-height:84px}
   <div id="viewForm">
     <div class="hero">
       <h1>เบิกตัวอย่างสินค้า</h1>
-      <p>เลือกบริษัท ใส่รายการสินค้า แล้วพิมพ์หรือบันทึกเป็น PDF ได้ทันที</p>
+      <p>กรอกตามลำดับ 1–5 ส่วนที่เหลือกดเปิดเมื่อต้องการ แล้วพิมพ์หรือบันทึก PDF ได้ทันที</p>
     </div>
 
     <div class="layout">
       <form id="form" onsubmit="return false" autocomplete="off">
         <section class="card compact">
-          <div class="card-h"><h2>บริษัท</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="card-h"><span class="step">1</span><h2>บริษัท</h2><span class="tag">ไม่บังคับ</span></div>
           <div class="companies" id="companies"></div>
         </section>
 
+        <section class="card compact">
+          <div class="card-h"><span class="step">2</span><h2>วัตถุประสงค์ของการเบิก</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="chips purpose-chips" id="purposeChips">
+            <button type="button" class="chip" data-v="ทดลองปลูก / แปลงสาธิต">ทดลองปลูก / แปลงสาธิต</button>
+            <button type="button" class="chip" data-v="ลูกค้าขอตัวอย่าง">ลูกค้าขอตัวอย่าง</button>
+            <button type="button" class="chip" data-v="ทดสอบคุณภาพ / ความงอก">ทดสอบคุณภาพ / ความงอก</button>
+            <button type="button" class="chip" data-v="ออกบูธ / งานแสดงสินค้า">ออกบูธ / งานแสดงสินค้า</button>
+            <button type="button" class="chip" data-v="เปลี่ยน / ชดเชยสินค้า">เปลี่ยน / ชดเชยสินค้า</button>
+          </div>
+          <input class="in" name="purpose" id="purpose" placeholder="เลือกด้านบน หรือพิมพ์วัตถุประสงค์เอง" style="margin-top:10px">
+        </section>
+
         <section class="card" id="itemsCard">
-          <div class="card-h"><h2>รายการสินค้า</h2><span class="tag req">จำเป็น</span><span class="right" id="itemCount"></span></div>
+          <div class="card-h"><span class="step">3</span><h2>รายการสินค้า</h2><span class="tag req">จำเป็น</span><span class="right" id="itemCount"></span></div>
           <div id="items"></div>
           <button type="button" class="add" id="btnAddItem" onclick="window.addItem(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เพิ่มรายการ</button>
         </section>
 
         <section class="card">
-          <div class="card-h"><h2>ผู้เบิก</h2><span class="tag">ไม่บังคับ</span></div>
-          <div class="fields">
+          <div class="card-h"><span class="step">4</span><h2>ผู้เบิก</h2><span class="tag">ไม่บังคับ · จำไว้ให้ครั้งหน้า</span></div>
+          <div class="fields three">
             <div class="f"><label>ชื่อผู้เบิก</label><input class="in" name="requesterName" placeholder="ชื่อ - นามสกุล"></div>
             <div class="f"><label>แผนก / บริษัท</label><input class="in" name="requesterDept" placeholder="เช่น ฝ่ายขาย"></div>
             <div class="f"><label>วันที่</label><input class="in" type="date" name="docDate"></div>
@@ -263,26 +295,22 @@ textarea.in{resize:vertical;min-height:84px}
         </section>
 
         <section class="card">
-          <div class="card-h"><h2>ส่งถึง</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="card-h"><span class="step">5</span><h2>ส่งถึง</h2><span class="tag">ไม่บังคับ</span></div>
           <div class="fields">
-            <div class="f"><label>ลูกค้า / ชื่อ</label><input class="in" name="customerName"></div>
+            <div class="f"><label>ลูกค้า / ชื่อ</label><input class="in" name="customerName" list="dlCustomers" placeholder="พิมพ์เพื่อเลือกลูกค้าที่เคยส่ง"></div>
             <div class="f"><label>บริษัท / ร้านค้า</label><input class="in" name="customerCompany"></div>
             <div class="f full"><label>ที่อยู่</label><textarea class="in" name="customerAddress" rows="2"></textarea></div>
             <div class="f"><label>โทรศัพท์</label><input class="in" name="customerPhone" type="tel" inputmode="tel"></div>
           </div>
-        </section>
-
-        <section class="card">
-          <div class="card-h"><h2>ที่อยู่ในการจัดส่ง</h2><span class="tag">ไม่บังคับ</span></div>
-          <label class="switch">ใช้ที่อยู่เดียวกับ "ส่งถึง"<input type="checkbox" id="sameAddr"></label>
-          <div class="fields">
+          <label class="switch" style="margin:14px 0 0">จัดส่งไปที่อยู่อื่น (ไม่ใช่ที่อยู่ลูกค้า)<input type="checkbox" id="diffShip"></label>
+          <div class="fields hidden" id="shipFields" style="margin-top:12px">
             <div class="f full"><label>ที่อยู่ในการจัดส่ง</label><textarea class="in" name="shipAddress" rows="2"></textarea></div>
             <div class="f full"><label>ติดต่อ ชื่อ / โทรศัพท์</label><input class="in" name="shipContact"></div>
           </div>
         </section>
 
-        <section class="card">
-          <div class="card-h"><h2>การขนส่ง</h2><span class="tag">ไม่บังคับ</span></div>
+        <details class="card more" data-more>
+          <summary><span class="step">6</span><h2>การขนส่ง</h2><span class="filled"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="fields">
             <div class="f full"><label>ค่าขนส่ง</label>
               <div class="chips" data-group="shippingFee"><button type="button" class="chip" data-v="รวมค่าขนส่ง">รวมค่าขนส่ง</button><button type="button" class="chip" data-v="ไม่รวมค่าขนส่ง">ไม่รวมค่าขนส่ง</button></div></div>
@@ -292,24 +320,25 @@ textarea.in{resize:vertical;min-height:84px}
             <div class="f"><label>ชำระโดย</label><input class="in" name="paidBy" placeholder="ต้นทาง / ปลายทาง"></div>
             <div class="f"><label>เลขที่ส่ง-TAG</label><input class="in" name="trackingNo"></div>
           </div>
-        </section>
+        </details>
 
-        <section class="card">
-          <div class="card-h"><h2>บันทึกเพิ่มเติม</h2><span class="tag">ไม่บังคับ</span></div>
+        <details class="card more" data-more>
+          <summary><span class="step">7</span><h2>บันทึกเพิ่มเติม</h2><span class="filled"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="fields">
             <div class="f full"><label>แนบรายละเอียดการสั่ง และบันทึกโน๊ต</label><textarea class="in" name="details" rows="3"></textarea></div>
             <div class="f full"><label>โน้ต</label><input class="in" name="note"></div>
           </div>
-        </section>
+        </details>
 
-        <section class="card">
-          <div class="card-h"><h2>ผู้ลงนาม</h2><span class="tag">ไม่บังคับ · เว้นว่างไว้เซ็นด้วยมือได้</span></div>
-          <div class="fields">
+        <details class="card more" data-more>
+          <summary><span class="step">8</span><h2>ผู้ลงนาม</h2><span class="filled"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <p class="hint" style="margin:-4px 0 12px">เว้นว่างไว้เพื่อเซ็นด้วยมือได้ · ระบบจำชื่อไว้ให้ครั้งหน้า</p>
+          <div class="fields three">
             <div class="f"><label>ผู้อนุมัติเบิกสินค้า (ฝ่ายขาย)</label><input class="in" name="approver"></div>
             <div class="f"><label>ผู้จัดเตรียมสินค้า (คลังสินค้า)</label><input class="in" name="preparer"></div>
             <div class="f"><label>ผู้ออกเอกสาร / บิลส่งของ (บัญชี)</label><input class="in" name="issuer"></div>
           </div>
-        </section>
+        </details>
       </form>
 
       <aside class="aside">
@@ -417,6 +446,7 @@ const LAYOUT = {
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  copy:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   doc:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
@@ -435,8 +465,10 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.clo
 document.addEventListener('DOMContentLoaded', () => {
   F().docDate.value = isoToday();
   setCompany(null);
-  $('#sameAddr').addEventListener('change', syncShip);
-  F().customerAddress.addEventListener('input', syncShip);
+  $('#diffShip').addEventListener('change', () => {
+    $('#shipFields').classList.toggle('hidden', !$('#diffShip').checked);
+    if ($('#diffShip').checked) F().shipAddress.focus();
+  });
   F().docDate.addEventListener('change', updateSummary);
   document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
@@ -444,8 +476,28 @@ document.addEventListener('DOMContentLoaded', () => {
     g.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
     if (!was) b.classList.add('on');
     if (g.dataset.group === 'carrierSel') $('#otherWrap').classList.toggle('hidden', chip('carrierSel') !== 'OTHER');
+    if (g.id === 'purposeChips') $('#purpose').value = was ? '' : b.dataset.v;
+    updateMoreBadges();
   }));
-  F().addEventListener('input', e => { const f = e.target.closest('.invalid'); if (f) f.classList.remove('invalid'); e.target.classList.remove('invalid'); });
+  $('#purpose').addEventListener('input', () => {
+    const v = $('#purpose').value.trim();
+    document.querySelectorAll('#purposeChips .chip').forEach(c => c.classList.toggle('on', c.dataset.v === v));
+  });
+  F().addEventListener('input', e => {
+    const f = e.target.closest('.invalid'); if (f) f.classList.remove('invalid'); e.target.classList.remove('invalid');
+    updateMoreBadges();
+  });
+  // Enter = ไปช่องถัดไป (ยกเว้นช่องข้อความหลายบรรทัด)
+  F().addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return;
+    e.preventDefault();
+    const all = [...F().querySelectorAll('.in')].filter(el => el.offsetParent !== null && !el.disabled);
+    const next = all[all.indexOf(e.target) + 1];
+    if (next) next.focus();
+  });
+  F().customerName.addEventListener('change', fillRecipient);
+  loadProfile();
+  renderRecipients();
 
   run('getInitData').then(d => {
     INIT = d;
@@ -499,6 +551,7 @@ function addItem(focus) {
       <span class="num"></span>
       <div class="type"><button type="button" class="on" data-v="เมล็ดพันธุ์">เมล็ดพันธุ์</button><button type="button" data-v="ไบโอ">สินค้าไบโอ</button></div>
       <input type="hidden" data-f="type" value="เมล็ดพันธุ์">
+      <button type="button" class="icon-btn" title="ทำซ้ำรายการนี้ (เช่น สินค้าเดียวกันคนละ Lot)" onclick="dupItem(this)">${ICON.copy}</button>
       <button type="button" class="icon-btn" title="ลบรายการ" onclick="removeItem(this)">${ICON.trash}</button>
     </div>
     <div class="fields">
@@ -527,6 +580,23 @@ function addItem(focus) {
   div.addEventListener('input', () => { updateTotal(div); updateSummary(); });
   renumber();
   if (focus) q('name').focus({ preventScroll: true }), div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/** ทำซ้ำรายการ: คัดลอกทุกช่องยกเว้น Lot / หมายเหตุ แล้วไปที่ช่อง Lot */
+function dupItem(btn) {
+  const src = btn.closest('.item');
+  const box = $('#items');
+  if (INIT && box.children.length >= INIT.maxItems) return toast('ครบจำนวนรายการสูงสุดแล้ว', true);
+  addItem(false);
+  const div = box.lastElementChild;
+  src.after(div);
+  const get = f => src.querySelector(`[data-f=${f}]`).value;
+  setType(div, get('type'));
+  ['code', 'name', 'qty', 'unit', 'size', 'sizeUnit'].forEach(f => div.querySelector(`[data-f=${f}]`).value = get(f));
+  div.querySelector('datalist').innerHTML = src.querySelector('datalist').innerHTML;
+  updateTotal(div); renumber();
+  const lot = div.querySelector('[data-f=lot]');
+  lot.focus({ preventScroll: true }); div.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function setType(div, v) {
@@ -599,7 +669,51 @@ function updateSummary() {
   $('#sumDate').textContent = d ? 'วันที่ ' + thaiDate(d) : '';
 }
 
-function syncShip() { if ($('#sameAddr').checked) F().shipAddress.value = F().customerAddress.value; }
+/* ---------- จำข้อมูลที่กรอกบ่อย (เก็บในเครื่องนี้เท่านั้น) ---------- */
+const PROFILE_KEYS = ['requesterName', 'requesterDept', 'approver', 'preparer', 'issuer'];
+function loadProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+    PROFILE_KEYS.forEach(k => { if (p[k] && !F()[k].value) F()[k].value = p[k]; });
+    updateMoreBadges();
+  } catch (e) { /* ignore */ }
+}
+function saveProfile(d) {
+  const p = {}; PROFILE_KEYS.forEach(k => p[k] = d[k] || '');
+  try { localStorage.setItem('sr_profile', JSON.stringify(p)); } catch (e) { /* ignore */ }
+}
+function getRecipients() { try { return JSON.parse(localStorage.getItem('sr_recipients') || '[]'); } catch (e) { return []; } }
+function renderRecipients() {
+  let dl = $('#dlCustomers');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'dlCustomers'; document.body.appendChild(dl); }
+  dl.innerHTML = getRecipients().map(r => `<option value="${esc(r.customerName)}">${esc([r.customerCompany, r.customerPhone].filter(Boolean).join(' · '))}</option>`).join('');
+}
+function saveRecipient(d) {
+  if (!d.customerName) return;
+  const rec = { customerName: d.customerName, customerCompany: d.customerCompany, customerAddress: d.customerAddress, customerPhone: d.customerPhone,
+    diffShip: $('#diffShip').checked, shipAddress: d.shipAddress, shipContact: d.shipContact };
+  const list = getRecipients().filter(r => r.customerName !== rec.customerName);
+  list.unshift(rec);
+  try { localStorage.setItem('sr_recipients', JSON.stringify(list.slice(0, 30))); } catch (e) { /* ignore */ }
+  renderRecipients();
+}
+function fillRecipient() {
+  const r = getRecipients().find(x => x.customerName === F().customerName.value.trim());
+  if (!r) return;
+  ['customerCompany', 'customerAddress', 'customerPhone'].forEach(k => F()[k].value = r[k] || '');
+  $('#diffShip').checked = !!r.diffShip;
+  $('#shipFields').classList.toggle('hidden', !r.diffShip);
+  F().shipAddress.value = r.diffShip ? r.shipAddress || '' : '';
+  F().shipContact.value = r.diffShip ? r.shipContact || '' : '';
+}
+
+/* ---------- ป้าย "กรอกแล้ว" บนหัวส่วนที่พับไว้ ---------- */
+function updateMoreBadges() {
+  document.querySelectorAll('details[data-more]').forEach(d => {
+    const n = [...d.querySelectorAll('.in')].filter(el => el.value.trim()).length + d.querySelectorAll('.chip.on').length;
+    d.querySelector('.filled').textContent = n ? `กรอกแล้ว ${n}` : '';
+  });
+}
 
 /* ================= collect / validate ================= */
 function chip(g) { const b = document.querySelector(`.chips[data-group="${g}"] .chip.on`); return b ? b.dataset.v : ''; }
@@ -607,12 +721,16 @@ function chip(g) { const b = document.querySelector(`.chips[data-group="${g}"] .
 function collect() {
   const f = F(), g = n => (f[n] && f[n].value || '').trim();
   const sel = chip('carrierSel');
+  const diff = $('#diffShip').checked;
   return {
     company: COMPANY ? COMPANY.name : '',
+    purpose: g('purpose'),
     requesterName: g('requesterName'), requesterDept: g('requesterDept'), docDate: g('docDate'),
     customerName: g('customerName'), customerCompany: g('customerCompany'),
     customerAddress: g('customerAddress'), customerPhone: g('customerPhone'),
-    shipAddress: g('shipAddress'), shipContact: g('shipContact'),
+    // ไม่ได้เลือก "จัดส่งไปที่อยู่อื่น" = ส่งไปที่อยู่ลูกค้า
+    shipAddress: diff ? g('shipAddress') : g('customerAddress'),
+    shipContact: diff ? g('shipContact') : [g('customerName'), g('customerPhone')].filter(Boolean).join(' / '),
     shippingFee: chip('shippingFee'), paidBy: g('paidBy'),
     carrierSel: sel,
     carrier: sel === 'OTHER' ? 'อื่นๆ: ' + g('carrierOther') : (sel === 'IT' ? 'IT (ไอที ขนส่ง)' : sel),
@@ -670,6 +788,8 @@ async function ensureSaved(d) {
   const rec = { hash, docNo: res.docNo, bytes, fileName: `ใบเบิกตัวอย่าง_${res.docNo}.pdf`, url: '', company: COMPANY };
   rec.upload = run('savePdf', res.docNo, toBase64(bytes)).then(s => { rec.url = s.url; return s; });
   SAVED = rec;
+  saveProfile(d);
+  saveRecipient(d);
   hideToast();
   return rec;
 }
@@ -726,16 +846,17 @@ function openDone(rec, kind) {
 function newForm() {
   closeSheet();
   const f = F();
-  const keep = { requesterName: f.requesterName.value, requesterDept: f.requesterDept.value };
   f.reset();
-  f.requesterName.value = keep.requesterName;
-  f.requesterDept.value = keep.requesterDept;
+  loadProfile(); // ชื่อผู้เบิก / ผู้ลงนาม กลับมาจากที่จำไว้
   f.docDate.value = isoToday();
   document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
   $('#otherWrap').classList.add('hidden');
+  $('#diffShip').checked = false; $('#shipFields').classList.add('hidden');
+  document.querySelectorAll('details[data-more]').forEach(d => d.open = false);
   $('#items').innerHTML = '';
   SAVED = null;
   addItem();
+  updateMoreBadges();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -862,7 +983,7 @@ async function buildPdf(d, docNo) {
   text(trk[0], L.tracking1);
   text(trk.slice(1).join(' '), L.tracking2);
 
-  block(d.details, L.details);
+  block([d.purpose ? 'วัตถุประสงค์การเบิก: ' + d.purpose : '', d.details].filter(Boolean).join('\n'), L.details);
   block(d.note, L.note);
 
   text(d.approver, L.sign.approver);
