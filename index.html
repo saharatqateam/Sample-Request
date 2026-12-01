@@ -1210,14 +1210,14 @@ document.addEventListener('click', e => {
     <p style="margin:0;color:var(--muted)">${esc(r.docDate)} · ${esc(r.count)} รายการ${r.customer ? ' · ' + esc(r.customer) : ''}</p>
     <p style="margin:14px 0 0;color:var(--muted);font-size:14px">ข้อมูลในชีต "ใบเบิก" และ "รายการสินค้า" ของใบนี้จะถูกลบ และไฟล์ PDF จะถูกย้ายไปถังขยะใน Google Drive (กู้คืนได้ภายใน 30 วัน)</p>
     <div class="f" style="margin-top:16px"><label>รหัส PIN สำหรับลบ</label>
-      <input class="in" id="delPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" style="letter-spacing:.3em;font-size:20px"></div>
+      <input class="in" id="delPin" type="password" inputmode="numeric" autocomplete="new-password" name="del-pin-${Date.now()}" data-lpignore="true" maxlength="12" placeholder="••••" style="letter-spacing:.3em;font-size:20px"></div>
     <div id="delErr" style="color:var(--danger);font-size:14px;min-height:20px;margin-top:6px"></div>
     <div class="actions" style="margin-top:8px">
       <button class="btn btn-tint" onclick="closeSheet()">ยกเลิก</button>
       <button class="btn" id="btnConfirmDel" style="background:var(--danger);color:#fff">${ICON.trash}ลบ</button>
     </div>`);
   const pinEl = $('#delPin');
-  pinEl.value = sessionStorage.getItem('sr_del_pin') || '';
+  pinEl.value = ''; // ต้องพิมพ์ PIN เองทุกครั้ง ไม่จำไว้
   setTimeout(() => pinEl.focus(), 300);
   pinEl.addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#btnConfirmDel').click(); });
   $('#btnConfirmDel').onclick = async () => {
@@ -1226,12 +1226,11 @@ document.addEventListener('click', e => {
     btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังลบ...';
     try {
       await run('deleteRequest', r.docNo, pin);
-      sessionStorage.setItem('sr_del_pin', pin); // จำไว้เฉพาะแท็บนี้ ไม่ต้องใส่ซ้ำ
       HISTORY = HISTORY.filter(x => x.docNo !== r.docNo);
       closeSheet(); renderHistory();
       toast('ลบ ' + r.docNo + ' แล้ว'); setTimeout(hideToast, 2500);
     } catch (err) {
-      sessionStorage.removeItem('sr_del_pin');
+      pinEl.value = '';
       $('#delErr').textContent = err && err.message ? err.message : String(err);
       btn.disabled = false; btn.innerHTML = ICON.trash + 'ลบ';
       pinEl.select(); pinEl.focus();
