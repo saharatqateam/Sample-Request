@@ -1013,7 +1013,7 @@ async function ensureSaved(d) {
   toast('กำลังบันทึก...');
   const res = await run('submitRequest', d);
   const bytes = await buildPdf(d, res.docNo);
-  const rec = { hash, docNo: res.docNo, bytes, fileName: `ใบเบิกตัวอย่าง_${res.docNo}.pdf`, url: '', company: COMPANY };
+  const rec = { hash, docNo: res.docNo, bytes, fileName: `ใบเบิกตัวอย่าง_${res.docNo}.pdf`, url: '', company: COMPANY, extra: d.extraEmail || '' };
   rec.upload = run('savePdf', res.docNo, toBase64(bytes)).then(s => { rec.url = s.url; return s; });
   SAVED = rec;
   saveRecipient(d);
@@ -1058,7 +1058,7 @@ function openDone(rec, kind) {
     <div class="done-icon">${ICON.check}</div>
     <div class="docno">${esc(rec.docNo)}</div>
     <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
-    <div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลแจ้งเตือน...</div>
+    ${rec.extra ? `<div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลถึง ${esc(rec.extra)}...</div>` : ''}
     <div class="actions">
       <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
       <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
@@ -1066,22 +1066,22 @@ function openDone(rec, kind) {
       <button class="btn btn-primary full" onclick="newForm()">สร้างใบเบิกใหม่</button>
     </div>`);
   rec.upload.then(s => {
-    showMailStatus(s);
+    if (rec.extra) showMailStatus(s, rec.extra);
     const a = $('#driveLink'); if (!a) return;
     a.href = rec.url; a.style.pointerEvents = ''; a.style.opacity = '';
     a.innerHTML = ICON.ext + 'เปิดไฟล์ใน Google Drive';
   }).catch(err => {
     const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err);
-    showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' });
+    if (rec.extra) showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' }, rec.extra);
   });
 }
 
-/** แสดงผลการส่งอีเมลแจ้งเตือน (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
-function showMailStatus(s) {
+/** แสดงผลการส่งอีเมล เฉพาะอีเมลที่ผู้เบิกกรอกเอง (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
+function showMailStatus(s, extra) {
   const el = $('#mailStatus');
-  const ok = s && s.emailed;
-  const msg = ok ? 'ส่งอีเมลแจ้งเตือนแล้ว ถึง ' + (s.emailTo || []).join(', ')
-    : 'ส่งอีเมลแจ้งเตือนไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
+  const ok = s && s.emailed && (s.emailTo || []).includes(extra);
+  const msg = ok ? 'ส่งอีเมลแล้ว ถึง ' + extra
+    : 'ส่งอีเมลถึง ' + extra + ' ไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
   if (el) {
     el.className = 'mail-status ' + (ok ? 'ok' : 'err');
     el.innerHTML = (ok ? ICON.check : ICON.close) + '<span>' + esc(msg) + '</span>';
