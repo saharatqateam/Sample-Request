@@ -866,7 +866,7 @@ function updateSummary() {
 }
 
 /* ---------- วัตถุประสงค์: ตัวเลือกสำเร็จรูป + ที่เคยพิมพ์เอง ---------- */
-const PURPOSE_PRESETS = ['ลูกค้าขอตัวอย่าง', 'ทดลองปลูก / แปลงสาธิต', 'ทดสอบคุณภาพ / ความงอก', 'ออกบูธ / งานแสดงสินค้า', 'เปลี่ยน / ชดเชยสินค้า'];
+const PURPOSE_PRESETS = ['ลูกค้าขอตัวอย่าง', 'ทดลองปลูก / แปลงสาธิต', 'ทดสอบคุณภาพ / ความงอก', 'ทดสอบความงอกเพื่อขึ้นทะเบียนพันธุ์', 'ออกบูธ / งานแสดงสินค้า', 'เปลี่ยน / ชดเชยสินค้า'];
 function getRecentPurposes() { try { return JSON.parse(localStorage.getItem('sr_purposes') || '[]'); } catch (e) { return []; } }
 function renderPurposes() {
   const recent = getRecentPurposes().filter(p => !PURPOSE_PRESETS.includes(p));
