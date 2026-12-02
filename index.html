@@ -417,6 +417,10 @@ textarea.in{min-height:72px}
 .mail-f label{display:flex;align-items:center;gap:6px}
 .mail-f .opt{font-size:11px;color:var(--muted);background:rgba(255,255,255,.65);border-radius:20px;padding:1px 8px;font-weight:500}
 .mail-note{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.btn-line{width:100%;margin-top:10px;background:#06C755;color:#fff;box-shadow:4px 4px 12px rgba(6,199,85,.35),-3px -3px 9px var(--neu-l)}
+.btn-line:hover{filter:brightness(1.05)}
+.btn-line svg{width:20px;height:20px}
+.sum .mail-f .btn-line{margin-top:12px}
 .mail-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font-size:14px;color:var(--muted);
   background:var(--field);box-shadow:var(--inset);border-radius:14px;padding:10px 14px;text-align:left;max-width:100%}
 .mail-status.ok{color:#1f7a3a}
@@ -557,7 +561,8 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
             <h2>ส่งอีเมลเพิ่มถึง</h2><span class="tag">ไม่บังคับ</span></div>
           <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป เพื่อขออนุมัติ">
-            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div></div>
+            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div>
+            <button type="button" class="btn btn-line" data-act="line" onclick="act('line')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.53 7.28 8.3 7.9.32.07.76.21.87.49.1.25.06.64.03.9l-.14.84c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.15 14.3 22 12.75 22 11c0-4.42-4.48-8-10-8zm-3.6 10.5H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.5h1.5a.5.5 0 0 1 0 1zm2.1-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0v4zm4.8 0a.5.5 0 0 1-.9.3L12.4 10.6V13a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.7V9a.5.5 0 0 1 1 0v4zm3.2-2.5a.5.5 0 0 1 0 1h-1.5v1h1.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-1.5v1h1.5z"/></svg>ส่งไปกลุ่ม LINE Sample</button></div>
         </section>
       </form>
 
@@ -575,6 +580,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <label>ส่งอีเมลเพิ่มถึง <span class="opt">ไม่บังคับ</span></label>
             <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
             <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div>
+            <button type="button" class="btn btn-line" data-act="line" onclick="act('line')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.53 7.28 8.3 7.9.32.07.76.21.87.49.1.25.06.64.03.9l-.14.84c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.15 14.3 22 12.75 22 11c0-4.42-4.48-8-10-8zm-3.6 10.5H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.5h1.5a.5.5 0 0 1 0 1zm2.1-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0v4zm4.8 0a.5.5 0 0 1-.9.3L12.4 10.6V13a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.7V9a.5.5 0 0 1 1 0v4zm3.2-2.5a.5.5 0 0 1 0 1h-1.5v1h1.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-1.5v1h1.5z"/></svg>ส่งไปกลุ่ม LINE Sample</button>
           </div>
           <div class="btn-col">
             <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>บันทึกและพิมพ์</button>
@@ -1041,8 +1047,9 @@ async function act(kind) {
   try {
     const rec = await ensureSaved(d);
     if (kind === 'print') await printPdf(rec.bytes);
-    else downloadPdf(rec.bytes, rec.fileName);
+    else if (kind === 'pdf') downloadPdf(rec.bytes, rec.fileName);
     openDone(rec, kind);
+    if (kind === 'line') sendLine(rec);
   } catch (err) { showErr(err); }
   setWorking(false);
 }
@@ -1099,9 +1106,11 @@ function openDone(rec, kind) {
   openSheet(`<div class="sheet-h"><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
     <div class="done-icon">${ICON.check}</div>
     <div class="docno">${esc(rec.docNo)}</div>
-    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
+    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : kind === 'line' ? 'บันทึกแล้ว' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
     ${rec.extra ? `<div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลถึง ${esc(rec.extra)}...</div>` : ''}
+    <div class="mail-status${rec.lineSent ? ' ok' : ''}" id="lineStatus" ${kind === 'line' || rec.lineSent ? '' : 'style="display:none"'}>${rec.lineSent ? ICON.check + '<span>ส่งไปกลุ่ม LINE แล้ว</span>' : ''}</div>
     <div class="actions">
+      ${rec.lineSent ? '' : `<button class="btn btn-line full" id="btnLineDone" style="margin:0" onclick="sendLine(SAVED)">${$('.btn-line svg') ? $('.btn-line svg').outerHTML : ''}ส่งไปกลุ่ม LINE Sample</button>`}
       <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
       <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
       <a class="btn btn-plain full" id="driveLink" style="text-decoration:none;pointer-events:none;opacity:.5" target="_blank"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังเก็บไฟล์ใน Google Drive</a>
@@ -1116,6 +1125,29 @@ function openDone(rec, kind) {
     const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err);
     if (rec.extra) showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' }, rec.extra);
   });
+}
+
+/** ส่งใบเบิกเข้ากลุ่ม LINE (รอให้ไฟล์ PDF ขึ้น Drive ก่อน) */
+async function sendLine(rec) {
+  if (!rec || rec.lineSending) return;
+  rec.lineSending = true;
+  const el = $('#lineStatus'), btn = $('#btnLineDone');
+  if (btn) btn.style.display = 'none';
+  if (el) { el.style.display = ''; el.className = 'mail-status'; el.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งไปกลุ่ม LINE...'; }
+  try {
+    await rec.upload;
+    const r = await run('sendToLine', rec.docNo);
+    rec.lineSent = true;
+    const msg = 'ส่งไปกลุ่ม LINE "' + (r.group || 'Sample') + '" แล้ว';
+    if ($('#lineStatus')) { $('#lineStatus').className = 'mail-status ok'; $('#lineStatus').innerHTML = ICON.check + '<span>' + esc(msg) + '</span>'; }
+    toast('💬 ' + msg); setTimeout(hideToast, 3500);
+  } catch (err) {
+    const msg = 'ส่งไป LINE ไม่สำเร็จ — ' + (err && err.message ? err.message : err);
+    if ($('#lineStatus')) { $('#lineStatus').className = 'mail-status err'; $('#lineStatus').innerHTML = ICON.close + '<span>' + esc(msg) + '</span>'; }
+    if ($('#btnLineDone')) $('#btnLineDone').style.display = '';
+    toast(msg, true);
+  }
+  rec.lineSending = false;
 }
 
 /** แสดงผลการส่งอีเมล เฉพาะอีเมลที่ผู้เบิกกรอกเอง (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
