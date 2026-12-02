@@ -2,7 +2,32 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>เบิกตัวอย่างสินค้า</title>
+<meta name="description" content="ระบบเบิกตัวอย่างสินค้า เมล็ดพันธุ์ และสินค้าไบโอ · BSI · SPK · OBI · KSI">
+<meta name="theme-color" content="#e8ecf3">
+<!-- ไอคอน + ชื่อแอป (เพิ่มลงหน้าจอโฮม) -->
+<link rel="icon" type="image/png" sizes="32x32" href="https://saharatqateam.github.io/Sample-Request/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="https://saharatqateam.github.io/Sample-Request/icons/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://saharatqateam.github.io/Sample-Request/icons/apple-touch-icon.png">
+<link rel="manifest" href="https://saharatqateam.github.io/Sample-Request/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="เบิกตัวอย่าง">
+<meta name="application-name" content="เบิกตัวอย่าง">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- พรีวิวเวลาแชร์ลิงก์ (LINE / Facebook / Messenger ฯลฯ) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="เบิกตัวอย่างสินค้า">
+<meta property="og:title" content="ระบบเบิกตัวอย่างสินค้า">
+<meta property="og:description" content="เบิกตัวอย่างเมล็ดพันธุ์และสินค้าไบโอ พิมพ์หรือบันทึกใบเบิก PDF ได้ทันที">
+<meta property="og:url" content="https://saharatqateam.github.io/Sample-Request/">
+<meta property="og:image" content="https://saharatqateam.github.io/Sample-Request/icons/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saharatqateam.github.io/Sample-Request/icons/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -47,7 +72,23 @@ button{cursor:pointer}
 .hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 8px;font-weight:700}
 .hero p{margin:0 0 26px;color:var(--muted);font-size:17px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
-@media (max-width:1023px){.layout{grid-template-columns:1fr}.aside{display:none}}
+@media (max-width:1023px){.layout{grid-template-columns:minmax(0,1fr)}.aside{display:none}}
+.layout>*,#form>*{min-width:0}
+.co{position:relative}
+.co .tick{position:absolute;top:5px;right:5px}
+@media (max-width:480px){
+  .companies{gap:7px}
+  .co{padding:6px 8px 6px 6px;gap:7px;min-height:46px}
+  .co img{width:30px;height:30px}
+  .co .th{font-size:13px;white-space:normal;line-height:1.2}
+  .co .en{font-size:10.5px}
+}
+/* มือถือ: ล็อกความกว้างพอดีจอ ไม่ให้เลื่อน/ซูมด้านข้าง */
+html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{touch-action:manipulation}
+.stepper .in{min-width:0;flex:1}
+.nav{padding-top:env(safe-area-inset-top)}
+@media (max-width:640px){input.in,select.in,textarea.in{font-size:16px}}
 
 .card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
 .card-h{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
@@ -649,6 +690,7 @@ const ICON = {
   ext:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>'
 };
 const DEFAULT_ACCENT = '#0071e3';
+const APP_ICON = 'https://saharatqateam.github.io/Sample-Request/icons/icon-192.png';
 
 let INIT = null, ASSETS = null, SAVED = null, HISTORY = [], itemSeq = 0, working = false;
 const $ = s => document.querySelector(s);
@@ -727,10 +769,10 @@ function setCompany(c) {
   document.querySelectorAll('.co').forEach(b => b.classList.toggle('on', !!c && INIT.companies[b.dataset.i] === c));
   const color = c ? c.color : DEFAULT_ACCENT;
   document.documentElement.style.setProperty('--accent', color);
-  $('#navMark').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : ICON.doc;
-  $('#navMark').style.background = c ? '#fff' : color;
+  $('#navMark').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : `<img src="${APP_ICON}" alt="">`;
+  $('#navMark').style.background = '#fff';
   $('#navTitle').textContent = c ? (c.short || c.name) : 'เบิกตัวอย่างสินค้า';
-  $('#sumLogo').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : ICON.doc;
+  $('#sumLogo').innerHTML = c ? `<img src="${logoOf(c)}" alt="">` : `<img src="${APP_ICON}" alt="">`;
   $('#sumCo').textContent = c ? c.name : 'ยังไม่ได้เลือกบริษัท';
   updateSummary();
 }

@@ -1,0 +1,17 @@
+{
+  "name": "ระบบเบิกตัวอย่างสินค้า",
+  "short_name": "เบิกตัวอย่าง",
+  "description": "เบิกตัวอย่างเมล็ดพันธุ์และสินค้าไบโอ พิมพ์หรือบันทึกใบเบิก PDF ได้ทันที",
+  "lang": "th",
+  "start_url": "/Sample-Request/",
+  "scope": "/Sample-Request/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8ecf3",
+  "theme_color": "#e8ecf3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
