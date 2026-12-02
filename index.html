@@ -806,7 +806,7 @@ function addItem(focus) {
       <div class="f c-qty" data-req><label>จำนวน <b>*</b></label>
         <div class="stepper"><button type="button" data-step="-1">−</button><input class="in" data-f="qty" type="number" inputmode="decimal" min="0" step="any"><button type="button" data-step="1">+</button></div></div>
       <div class="f c-unit" data-req><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="dlUnitSeed" placeholder="ซอง / ขวด"></div>
-      <div class="f c-size"><label>ปริมาณต่อหน่วย</label><div class="pair"><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" placeholder="100"><input class="in" data-f="sizeUnit" list="dlSizeUnit" placeholder="กรัม"></div></div>
+      <div class="f c-size" data-req><label>ปริมาณต่อหน่วย <b>*</b></label><div class="pair"><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" placeholder="100"><input class="in" data-f="sizeUnit" list="dlSizeUnit" placeholder="กรัม"></div></div>
       <div class="f c-remark"><label>หมายเหตุ</label><input class="in" data-f="remark" placeholder="ไม่บังคับ"></div>
     </div>
     <div class="pill hidden"></div>`;
@@ -1013,10 +1013,13 @@ function validate() {
   let first = null, msg = '';
   document.querySelectorAll('#items .item').forEach((div, i) => {
     const q = f => div.querySelector(`[data-f=${f}]`);
-    [['name', 'ชื่อสินค้า'], ['qty', 'จำนวน'], ['unit', 'หน่วย']].forEach(([f, label]) => {
+    [['name', 'ชื่อสินค้า'], ['qty', 'จำนวน'], ['unit', 'หน่วย'],
+     ['size', 'ปริมาณต่อหน่วย'], ['sizeUnit', 'หน่วยของปริมาณ (เช่น กรัม)']].forEach(([f, label]) => {
       const el = q(f), v = el.value.trim();
-      const bad = f === 'qty' ? !(parseFloat(v) > 0) : !v;
-      el.closest('.f').classList.toggle('invalid', bad);
+      const bad = (f === 'qty' || f === 'size') ? !(parseFloat(v) > 0) : !v;
+      // ปริมาณ + หน่วยปริมาณ อยู่ช่องเดียวกัน → ทำเครื่องหมายแดงรายช่อง
+      if (f === 'size' || f === 'sizeUnit') el.classList.toggle('invalid', bad);
+      else el.closest('.f').classList.toggle('invalid', bad);
       if (bad && !first) { first = el; msg = `รายการที่ ${i + 1}: กรุณากรอก${label}`; }
     });
   });
