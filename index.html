@@ -486,6 +486,25 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 .reg-code{font-size:34px;font-weight:700;letter-spacing:.25em;text-align:center;padding:12px;border-radius:16px;background:#fff;margin-top:8px;user-select:all}
 @media (max-width:640px){.send-mails{grid-template-columns:1fr}.sig{height:180px}.hist-btns{gap:8px}.apv-paper{max-height:38vh}}
 
+/* ---------- แจ้งเตือน (Web Push) ---------- */
+.nav-bell+.seg{margin-left:0}
+.nav-bell{position:relative;margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:var(--bg,#e8ecf3);box-shadow:3px 3px 8px rgba(163,177,198,.55),-3px -3px 8px rgba(255,255,255,.9)}
+.nav-bell svg{width:20px;height:20px}
+.nav-bell i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#c7ccd6;box-shadow:0 0 0 2px #fff}
+.nav-bell.on{color:var(--accent)}
+.nav-bell.on i{background:#34c759}
+.push-banner{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(255,255,255,.65);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 20px rgba(0,0,0,.06);font-size:15px}
+.push-banner>svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.push-banner span{flex:1}
+.push-banner .btn{padding:8px 14px;font-size:14px;flex:none}
+.push-banner .close{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:6px}
+.ios-steps{margin:0;padding-left:22px;display:grid;gap:10px;font-size:15px}
+.ios-steps b{color:var(--accent)}
+.push-state{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#e8f7ee;color:#1f7a3a;font-weight:600;margin-bottom:6px}
+.push-state svg{width:20px;height:20px}
+.push-state.off{background:#f2f4f8;color:var(--muted)}
+@media (max-width:640px){.push-banner{flex-wrap:wrap}.push-banner span{flex:1 1 60%}}
+
 /* ---------- Print ---------- */
 #printArea{display:none}
 @media print{
@@ -502,6 +521,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 
 <nav class="nav"><div class="nav-in">
   <div class="brand"><div class="brand-mark" id="navMark"></div><span id="navTitle">เบิกตัวอย่างสินค้า</span></div>
+  <button type="button" class="nav-bell" id="btnPush" onclick="openPush()" title="แจ้งเตือนบนเครื่องนี้" aria-label="ตั้งค่าการแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i></i></button>
   <div class="seg"><button id="tabForm" class="on" onclick="showTab('form')">ใบเบิก</button><button id="tabHist" onclick="showTab('hist')">ประวัติ</button></div>
 </div></nav>
 
@@ -511,6 +531,12 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
     <div class="hero">
       <h1>เบิกตัวอย่างสินค้า</h1>
       <p>กรอกตามลำดับ 1–5 ส่วนที่เหลือกดเปิดเมื่อต้องการ แล้วพิมพ์หรือบันทึก PDF ได้ทันที</p>
+    </div>
+    <div class="push-banner hidden" id="pushBanner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span>รับแจ้งเตือนใบเบิกใหม่และการอนุมัติบนเครื่องนี้</span>
+      <button type="button" class="btn btn-primary" onclick="openPush()">เปิดแจ้งเตือน</button>
+      <button type="button" class="close" onclick="dismissPushBanner()" aria-label="ปิด">✕</button>
     </div>
 
     <div class="layout">
@@ -720,7 +746,8 @@ const LAYOUT = {
     preparer: { cx: 251,   y: 76, w: 112 },
     issuer:   { cx: 440.5, y: 76, w: 108 }
   },
-  approveSign: { cx: 101, y: 80, w: 104, h: 24 },   // รูปลายเซ็นผู้อนุมัติ (เหนือบรรทัดชื่อ)
+  // ลายเซ็นผู้อนุมัติ: พื้นที่ระหว่างหัวช่อง "ผู้อนุมัติเบิกสินค้า" กับคำว่า "ฝ่ายขาย" (กรอบช่อง x 17–185)
+  approveSign: { cx: 101, y: 77.5, w: 150, h: 30, nameY: 69.4, nameSize: 9.5, erase: { x: 20, y: 72.5, width: 162, height: 8.5 } },
   approveDate: { x: 75, y: 41, w: 72 }              // วันที่อนุมัติ (ทับเส้นจุด "วันที่ ..../..../....")
 };
 
@@ -788,6 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
   F().customerName.addEventListener('change', fillRecipient);
   clearProfile();
   renderRecipients();
+  initPush();
 
   run('getInitData').then(d => {
     INIT = d;
@@ -798,9 +826,13 @@ document.addEventListener('DOMContentLoaded', () => {
     loadAssets().catch(() => {}); // โหลดล่วงหน้า ให้กดพิมพ์ได้เร็ว
     // ลิงก์จากอีเมล / LINE ผู้อนุมัติ: ?approve=<เลขที่ใบเบิก> → เปิดหน้าเซ็นอนุมัติ
     const ap = new URLSearchParams(location.search).get('approve');
+    const qs = new URLSearchParams(location.search);
     if (ap) {
       history.replaceState(null, '', location.pathname);
       showTab('hist'); openApprove(ap);
+    } else if (qs.get('hist')) {
+      history.replaceState(null, '', location.pathname);
+      showTab('hist');
     }
   }).catch(showErr);
 });
@@ -1286,9 +1318,12 @@ async function buildPdf(d, docNo, sign) {
   function drawSign() {
     const S = L.approveSign;
     if (sigImg) {
+      // ลบบรรทัด "( ....... )" เดิม แล้ววางลายเซ็นขนาดใหญ่ + ชื่อในวงเล็บอยู่ใต้ลายเซ็น
+      page.drawRectangle({ ...S.erase, color: rgb(1, 1, 1) });
       const k = Math.min(S.w / sigImg.width, S.h / sigImg.height);
       const w = sigImg.width * k, h = sigImg.height * k;
-      page.drawImage(sigImg, { x: S.cx - w / 2, y: S.y, width: w, height: h });
+      page.drawImage(sigImg, { x: S.cx - w / 2, y: S.y + (S.h - h) / 2, width: w, height: h });
+      if (d.approver) text(`( ${d.approver} )`, { cx: S.cx, y: S.nameY, w: S.w, size: S.nameSize });
     }
     if (sign && sign.date) {
       const D = L.approveDate;
@@ -1355,7 +1390,7 @@ async function buildPdf(d, docNo, sign) {
   block([d.purpose ? 'วัตถุประสงค์การเบิก: ' + d.purpose : '', d.details].filter(Boolean).join('\n'), L.details);
   block(d.note, L.note);
 
-  text(d.approver, L.sign.approver);
+  if (!sigImg) text(d.approver, L.sign.approver); // ฉบับเซ็นแล้ว ชื่อจะวางใต้ลายเซ็นใน drawSign()
   text(d.preparer, L.sign.preparer);
   text(d.issuer, L.sign.issuer);
   drawSign();
@@ -1806,6 +1841,96 @@ function sigPad(cv, box) {
       strokes.forEach(s => drawStroke(o, s, W, H));
       return oc.toDataURL('image/png');
     }
+  };
+}
+
+/* ================= แจ้งเตือนบนเครื่อง (Web Push) ================= */
+const VAPID_PUBLIC = 'BLxEaj5ETdKiJfPu3lMvdMAEoICnG-eA_skvjups0-pXNAwruH_Gug09IDh6QJ7eFq7U3dFisCi3u0A5xtzSN0g';
+const IN_GAS = !!(window.google && google.script && google.script.run);
+const PUSH_OK = !IN_GAS && location.protocol === 'https:' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const IN_APP = /Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+let SW_REG = null;
+
+function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function deviceName() {
+  const ua = navigator.userAgent;
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (IS_IOS && !/iPhone/.test(ua)) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'อุปกรณ์อื่น';
+  const br = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Firefox/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [os, br, STANDALONE ? 'แอป' : 'เว็บ'].filter(Boolean).join(' · ');
+}
+function setBell(on) { const b = $('#btnPush'); if (b) { b.classList.toggle('on', on); b.title = on ? 'แจ้งเตือนเปิดอยู่' : 'เปิดการแจ้งเตือน'; } }
+function showPushBanner() { try { if (localStorage.getItem('sr_push_banner') === 'off') return; } catch (e) { /* ignore */ } $('#pushBanner').classList.remove('hidden'); }
+function dismissPushBanner() { $('#pushBanner').classList.add('hidden'); try { localStorage.setItem('sr_push_banner', 'off'); } catch (e) { /* ignore */ } }
+
+async function initPush() {
+  if (IN_GAS) { $('#btnPush').classList.add('hidden'); return; }
+  if (!PUSH_OK) { if (IS_IOS && !STANDALONE) showPushBanner(); return; }
+  try {
+    SW_REG = await navigator.serviceWorker.register('sw.js');
+    const sub = await SW_REG.pushManager.getSubscription();
+    const on = !!sub && Notification.permission === 'granted';
+    setBell(on);
+    if (on) run('pushSubscribe', sub.toJSON(), deviceName()).catch(() => {}); // อัปเดตข้อมูลเครื่อง
+    else if (Notification.permission !== 'denied') showPushBanner();
+  } catch (e) { console.warn('service worker', e); }
+}
+
+async function openPush() {
+  const head = `<div class="sheet-h"><h3>แจ้งเตือนบนเครื่องนี้</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <p class="apv-lead">แจ้งเตือนทันทีเมื่อมีใบเบิกใหม่รออนุมัติ และเมื่อผู้จัดการอนุมัติ / ไม่อนุมัติ — ทุกเครื่องที่เปิดไว้จะได้รับ</p>`;
+  if (!PUSH_OK) {
+    let body;
+    if (IS_IOS && !STANDALONE) body = `<ol class="ios-steps">
+        <li>เปิดหน้านี้ใน <b>Safari</b> แล้วแตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น)</li>
+        <li>เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วแตะ <b>เพิ่ม</b></li>
+        <li>เปิดแอป <b>"เบิกตัวอย่าง"</b> จากไอคอนบนหน้าจอโฮม แล้วแตะกระดิ่ง 🔔 ด้านบนอีกครั้ง</li></ol>
+        <p class="apv-lead" style="margin-top:12px">iPhone / iPad ต้องเป็น iOS 16.4 ขึ้นไป และต้องติดตั้งเป็นแอปบนหน้าจอโฮมก่อน จึงรับแจ้งเตือนได้</p>`;
+    else if (IN_APP) body = `<p>เบราว์เซอร์ในแอป LINE / Facebook รับแจ้งเตือนไม่ได้ — แตะ ⋯ แล้วเลือก <b>เปิดในเบราว์เซอร์</b> (Chrome / Safari) จากนั้นติดตั้งแอปและเปิดแจ้งเตือน</p>`;
+    else body = `<p>เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน — ลองเปิดด้วย Chrome, Edge หรือ Safari เวอร์ชันล่าสุด</p>`;
+    return openSheet(head + body + `<div class="actions"><button class="btn btn-primary full" onclick="closeSheet()">เข้าใจแล้ว</button></div>`);
+  }
+  if (!SW_REG) { try { SW_REG = await navigator.serviceWorker.register('sw.js'); } catch (e) { return showErr(e); } }
+  const sub = await SW_REG.pushManager.getSubscription();
+  const on = !!sub && Notification.permission === 'granted';
+  if (Notification.permission === 'denied') {
+    return openSheet(head + `<div class="push-state off">${ICON.bell}ถูกปิดกั้นในการตั้งค่าเบราว์เซอร์</div>
+      <p class="apv-lead">เปิดอนุญาตการแจ้งเตือนของเว็บไซต์นี้ในการตั้งค่าเบราว์เซอร์ / การตั้งค่าเครื่อง แล้วกลับมาแตะกระดิ่งอีกครั้ง</p>
+      <div class="actions"><button class="btn btn-primary full" onclick="closeSheet()">ตกลง</button></div>`);
+  }
+  openSheet(head + (on
+    ? `<div class="push-state">${ICON.check}เปิดการแจ้งเตือนแล้ว · ${esc(deviceName())}</div>
+       <div class="mail-status" id="pushStatus" style="display:none"></div>
+       <div class="actions"><button class="btn btn-tint" id="btnPushOff">ปิดการแจ้งเตือน</button><button class="btn btn-primary" id="btnPushTest">${ICON.bell}ทดสอบ</button></div>`
+    : `<div class="push-state off">${ICON.bell}ยังไม่ได้เปิดบนเครื่องนี้</div>
+       <div class="mail-status" id="pushStatus" style="display:none"></div>
+       <div class="actions"><button class="btn btn-tint" onclick="closeSheet()">ไว้ทีหลัง</button><button class="btn btn-primary" id="btnPushOn">${ICON.bell}เปิดการแจ้งเตือน</button></div>`));
+  const st = () => $('#pushStatus');
+  if ($('#btnPushOn')) $('#btnPushOn').onclick = async () => {
+    const btn = $('#btnPushOn'); btn.disabled = true;
+    try {
+      const perm = await Notification.requestPermission(); // ต้องเรียกจากการแตะปุ่มโดยตรง (iOS)
+      if (perm !== 'granted') throw new Error('ไม่ได้รับอนุญาตให้แจ้งเตือน');
+      setStatus(st(), 'wait', 'กำลังเปิดการแจ้งเตือน...');
+      const s = (await SW_REG.pushManager.getSubscription()) ||
+        await SW_REG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(VAPID_PUBLIC) });
+      await run('pushSubscribe', s.toJSON(), deviceName());
+      setBell(true); $('#pushBanner').classList.add('hidden');
+      openPush(); toast('🔔 เปิดการแจ้งเตือนแล้ว'); setTimeout(hideToast, 2500);
+    } catch (e) { setStatus(st(), 'err', errMsg(e)); btn.disabled = false; }
+  };
+  if ($('#btnPushTest')) $('#btnPushTest').onclick = async () => {
+    const btn = $('#btnPushTest'); btn.disabled = true; setStatus(st(), 'wait', 'กำลังส่งแจ้งเตือนทดสอบ...');
+    try { await run('pushTest', sub.endpoint); setStatus(st(), 'ok', 'ส่งแล้ว — แจ้งเตือนจะขึ้นภายในไม่กี่วินาที'); }
+    catch (e) { setStatus(st(), 'err', errMsg(e)); }
+    btn.disabled = false;
+  };
+  if ($('#btnPushOff')) $('#btnPushOff').onclick = async () => {
+    try { await run('pushUnsubscribe', sub.endpoint); } catch (e) { /* ลบในเครื่องต่อ */ }
+    try { await sub.unsubscribe(); } catch (e) { /* ignore */ }
+    setBell(false); closeSheet(); toast('ปิดการแจ้งเตือนบนเครื่องนี้แล้ว'); setTimeout(hideToast, 2500);
   };
 }
 
