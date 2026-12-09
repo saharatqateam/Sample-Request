@@ -29,11 +29,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://saharatqateam.github.io/Sample-Request/icons/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="logos.js"></script>
+<script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script defer src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="logos.js"></script>
 <style>
 :root{
   --accent:#0071e3;
@@ -486,6 +488,41 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 .reg-code{font-size:34px;font-weight:700;letter-spacing:.25em;text-align:center;padding:12px;border-radius:16px;background:#fff;margin-top:8px;user-select:all}
 @media (max-width:640px){.send-mails{grid-template-columns:1fr}.sig{height:180px}.hist-btns{gap:8px}.apv-paper{max-height:38vh}}
 
+/* ---------- ขั้นตอน 3 ขั้น / ปุ่มส่งเข้าระบบ ---------- */
+.btn-send{padding:15px 18px;font-size:17px;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent)}
+.btn-send svg{width:20px;height:20px}
+.send-hint{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.bar-in{grid-template-columns:auto 1fr}
+.track{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 6px;padding:0;position:relative;counter-reset:s}
+.track li{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center;font-size:12.5px;color:var(--muted);font-weight:500}
+.track li::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:3px;border-radius:2px;background:#dfe3ea;z-index:0}
+.track li:first-child::before{display:none}
+.track li.done::before,.track li.now::before,.track li.no::before{background:var(--ok)}
+.track .dot{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eef1f6;color:var(--muted);font-weight:700;font-size:13px;box-shadow:inset 0 0 0 2px #dfe3ea}
+.track .dot svg{width:15px;height:15px}
+.track li.done{color:#1f7a3a}
+.track li.done .dot{background:var(--ok);color:#fff;box-shadow:none}
+.track li.now{color:var(--text);font-weight:650}
+.track li.now .dot{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 2.5px var(--accent),0 0 0 5px color-mix(in srgb,var(--accent) 16%,transparent);animation:pulse 1.8s ease-in-out infinite}
+.track li.no{color:var(--danger)}
+.track li.no .dot{background:var(--danger);color:#fff;box-shadow:none}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2.5px var(--accent),0 0 0 9px color-mix(in srgb,var(--accent) 6%,transparent)}}
+.track.mini{margin:2px 0 0}
+.track.mini li{font-size:11px;gap:4px}
+.track.mini li::before{top:9px;height:2px}
+.track.mini .dot{width:20px;height:20px;font-size:10.5px}
+.track.mini .dot svg{width:11px;height:11px}
+.track.mini li.now .dot{animation:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.hero-track{max-width:460px;margin:-6px 0 18px}
+.hero-track .track{margin:0}
+.done-icon.sent{background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent)}
+.done-sub{text-align:center;color:var(--muted);margin:4px 0 0;font-size:15px}
+.notify-list{display:grid;gap:6px;margin-top:10px}
+.notify-list .mail-status{margin:0 auto}
+#tabHist{position:relative}
+#tabHist[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}
+@media (prefers-reduced-motion:reduce){.track li.now .dot{animation:none}}
+
 /* ---------- แจ้งเตือน (Web Push) ---------- */
 .nav-bell+.seg{margin-left:0}
 .nav-bell{position:relative;margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:var(--bg,#e8ecf3);box-shadow:3px 3px 8px rgba(163,177,198,.55),-3px -3px 8px rgba(255,255,255,.9)}
@@ -530,7 +567,8 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
   <div id="viewForm">
     <div class="hero">
       <h1>เบิกตัวอย่างสินค้า</h1>
-      <p>กรอกตามลำดับ 1–5 ส่วนที่เหลือกดเปิดเมื่อต้องการ แล้วพิมพ์หรือบันทึก PDF ได้ทันที</p>
+      <p>กรอกรายละเอียด แล้วกด <b>ส่งเข้าระบบ</b> — ระบบแจ้งเตือนทุกคน ผู้อนุมัติเซ็นได้ทันทีจากมือถือ</p>
+      <div class="hero-track" id="heroTrack"></div>
     </div>
     <div class="push-banner hidden" id="pushBanner">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
@@ -643,9 +681,9 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <div class="mail-note">ใบเบิกต้องให้ผู้จัดการทั่วไปเซ็นอนุมัติก่อน จึงส่งเข้ากลุ่ม LINE ได้</div>
           </div>
           <div class="btn-col">
-            <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>บันทึกและพิมพ์</button>
-            <button class="btn btn-tint" data-act="pdf" onclick="act('pdf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>บันทึกเป็น PDF</button>
-            <button class="btn btn-plain" data-act="preview" onclick="act('preview')">ดูตัวอย่างก่อน</button>
+            <button class="btn btn-primary btn-send" data-act="submit" onclick="act('submit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>ส่งเข้าระบบ</button>
+            <button class="btn btn-plain" data-act="preview" onclick="act('preview')">ดูตัวอย่างก่อนส่ง</button>
+            <p class="send-hint">ส่งแล้วระบบแจ้งเตือนทุกคนทันที ผู้อนุมัติเซ็นได้จากมือถือ</p>
           </div>
         </div>
       </aside>
@@ -677,8 +715,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 <!-- Bottom bar (mobile/tablet) -->
 <div class="bar" id="bar"><div class="bar-in">
   <button class="btn btn-tint" data-act="preview" onclick="act('preview')" aria-label="ดูตัวอย่าง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button class="btn btn-tint" data-act="pdf" onclick="act('pdf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>PDF</button>
-  <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>พิมพ์</button>
+  <button class="btn btn-primary btn-send" data-act="submit" onclick="act('submit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>ส่งเข้าระบบ</button>
 </div></div>
 
 <!-- Sheet -->
@@ -774,11 +811,17 @@ let INIT = null, ASSETS = null, SAVED = null, HISTORY = [], itemSeq = 0, working
 const $ = s => document.querySelector(s);
 const F = () => document.getElementById('form');
 
-if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+// ไลบรารี PDF โหลดแบบ defer (ไม่บล็อกการแสดงหน้า) — ตั้งค่า worker เมื่อพร้อม
+function pdfjsReady() {
+  if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc)
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return window.pdfjsLib;
+}
 
 /* ================= init ================= */
 document.addEventListener('DOMContentLoaded', () => {
   F().docDate.value = isoToday();
+  $('#heroTrack').innerHTML = tracker(0);
   setCompany(null);
   renderPurposes();
   $('#diffShip').addEventListener('change', () => {
@@ -817,25 +860,39 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecipients();
   initPush();
 
-  run('getInitData').then(d => {
+  // เปิดเร็ว: ใช้ข้อมูลที่จำไว้ในเครื่องแสดงทันที แล้วอัปเดตจากเซิร์ฟเวอร์เบื้องหลัง
+  try { HISTORY = JSON.parse(localStorage.getItem('sr_hist') || '[]'); } catch (e) { HISTORY = []; }
+  updatePendingBadge();
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('sr_init') || 'null'); } catch (e) { cached = null; }
+  const start = d => {
     INIT = d;
-    renderCompanies();
-    $('#dlProducts').innerHTML = d.products.map(p =>
-      `<option value="${esc(p.code || p.name)}">${esc([p.type, p.name, p.lot ? 'Lot ' + p.lot : ''].filter(Boolean).join(' · '))}</option>`).join('');
+    renderCompanies(); renderProducts();
     addItem();
-    loadAssets().catch(() => {}); // โหลดล่วงหน้า ให้กดพิมพ์ได้เร็ว
-    // ลิงก์จากอีเมล / LINE ผู้อนุมัติ: ?approve=<เลขที่ใบเบิก> → เปิดหน้าเซ็นอนุมัติ
-    const ap = new URLSearchParams(location.search).get('approve');
-    const qs = new URLSearchParams(location.search);
-    if (ap) {
-      history.replaceState(null, '', location.pathname);
-      showTab('hist'); openApprove(ap);
-    } else if (qs.get('hist')) {
-      history.replaceState(null, '', location.pathname);
-      showTab('hist');
-    }
-  }).catch(showErr);
+    loadAssets().catch(() => {}); // โหลดฟอร์ม PDF + ฟอนต์ล่วงหน้า ให้กดส่งได้เร็ว
+    // ลิงก์จากอีเมล / LINE / แจ้งเตือน: ?approve=<เลขที่ใบเบิก> → หน้าเซ็นอนุมัติ, ?hist=1 → หน้าประวัติ
+    const qs = new URLSearchParams(location.search), ap = qs.get('approve');
+    if (ap || qs.get('hist')) history.replaceState(null, '', location.pathname);
+    if (ap) { showTab('hist'); openApprove(ap); }
+    else if (qs.get('hist')) showTab('hist');
+    else refreshHistory();
+  };
+  if (cached && cached.companies) start(cached);
+  run('getInitData').then(d => {
+    try { localStorage.setItem('sr_init', JSON.stringify(d)); } catch (e) { /* ignore */ }
+    if (!cached || !cached.companies) return start(d);
+    const same = JSON.stringify(cached.companies) === JSON.stringify(d.companies);
+    if (same) d.companies = INIT.companies; // คงอ้างอิงเดิม (บริษัทที่เลือกอยู่)
+    INIT = d;
+    renderProducts();
+    if (!same) { renderCompanies(); setCompany(COMPANY ? d.companies.find(c => c.name === COMPANY.name) || null : null); }
+  }).catch(e => { if (!cached) showErr(e); });
 });
+
+function renderProducts() {
+  $('#dlProducts').innerHTML = (INIT.products || []).map(p =>
+    `<option value="${esc(p.code || p.name)}">${esc([p.type, p.name, p.lot ? 'Lot ' + p.lot : ''].filter(Boolean).join(' · '))}</option>`).join('');
+}
 
 /* ================= company ================= */
 function renderCompanies() {
@@ -845,11 +902,11 @@ function renderCompanies() {
       <span class="nm"><span class="th">${esc(c.name.replace(/^บริษัท\s*/, '').replace(/\s*(อินเตอร์เนชั่นแนล\s*)?จำกัด$/, ''))}</span><span class="en"><b>${esc(c.prefix)}</b> · ${esc(c.short || '')}</span></span>
       <span class="tick">${ICON.check}</span>
     </button>`).join('');
-  $('#companies').addEventListener('click', e => {
+  $('#companies').onclick = e => { // กำหนดครั้งเดียว (เรียก renderCompanies ซ้ำได้)
     const b = e.target.closest('.co'); if (!b) return;
     const c = INIT.companies[b.dataset.i];
     setCompany(b.classList.contains('on') ? null : c);
-  });
+  };
 }
 
 let COMPANY = null;
@@ -1130,12 +1187,15 @@ async function act(kind) {
   const d = collect();
   if (kind === 'preview') return openPreview(d);
   setWorking(true);
+  const sendBtns = [...document.querySelectorAll('.btn-send')], label = sendBtns.map(b => b.innerHTML);
+  sendBtns.forEach(b => b.innerHTML = SPIN + 'กำลังส่ง...');
   try {
     const rec = await ensureSaved(d);
     if (kind === 'print') await printPdf(rec.bytes);
     else if (kind === 'pdf') downloadPdf(rec.bytes, rec.fileName);
     openDone(rec, kind);
   } catch (err) { showErr(err); }
+  sendBtns.forEach((b, i) => b.innerHTML = label[i]);
   setWorking(false);
 }
 
@@ -1189,30 +1249,42 @@ async function openPreview(d) {
   } catch (err) { closeSheet(); showErr(err); }
 }
 
+/** ขั้นที่ 1 เสร็จ: ส่งเข้าระบบแล้ว → ระบบแจ้งเตือนทุกคน (ขั้นที่ 2 รอผู้อนุมัติเซ็น) */
 function openDone(rec, kind) {
   const c = rec.company;
   openSheet(`<div class="sheet-h"><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
-    <div class="done-icon">${ICON.check}</div>
+    <div class="done-icon sent">${ICON.send}</div>
     <div class="docno">${esc(rec.docNo)}</div>
-    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
-    <div class="pending-note">${ICON.clock}<span><b>รอผู้จัดการทั่วไปเซ็นอนุมัติ</b><br>ระบบแจ้งผู้อนุมัติแล้ว หลังเซ็นอนุมัติจึงส่งเข้ากลุ่ม LINE หรืออีเมลได้</span></div>
-    ${rec.extra ? `<div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลขออนุมัติถึง ${esc(rec.extra)}...</div>` : ''}
+    <p class="done-sub">ส่งเข้าระบบแล้ว${c ? ' · ' + esc(c.prefix) : ''}</p>
+    ${tracker(1)}
+    <div class="notify-list">
+      <div class="mail-status" id="notifyStatus">${SPIN}<span>กำลังแจ้งเตือนทุกคนให้ผู้อนุมัติเข้ามาเซ็น...</span></div>
+      ${rec.extra ? `<div class="mail-status" id="mailStatus">${SPIN}<span>กำลังส่งอีเมลขออนุมัติถึง ${esc(rec.extra)}...</span></div>` : ''}
+    </div>
     <div class="actions">
-      <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
-      <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
-      <a class="btn btn-plain full" id="driveLink" style="text-decoration:none;pointer-events:none;opacity:.5" target="_blank"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังเก็บไฟล์ใน Google Drive</a>
       <button class="btn btn-primary full" onclick="newForm()">สร้างใบเบิกใหม่</button>
+      <button class="btn btn-tint" onclick="showTab('hist');closeSheet()">${ICON.clock}ติดตามสถานะ</button>
+      <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}PDF ฉบับร่าง</button>
     </div>`);
   rec.upload.then(s => {
+    setStatus($('#notifyStatus'), 'ok', 'แจ้งเตือนทุกคนแล้ว · รอผู้อนุมัติเซ็น');
     if (rec.extra) showMailStatus(s, rec.extra);
-    const a = $('#driveLink'); if (!a) return;
-    a.href = rec.url; a.style.pointerEvents = ''; a.style.opacity = '';
-    a.innerHTML = ICON.ext + 'เปิดไฟล์ใน Google Drive';
+    refreshHistory();
   }).catch(err => {
-    const a = $('#driveLink'); if (a) a.textContent = 'เก็บไฟล์ใน Drive ไม่สำเร็จ: ' + (err.message || err);
+    setStatus($('#notifyStatus'), 'err', 'เก็บไฟล์ / แจ้งเตือนไม่สำเร็จ: ' + errMsg(err));
     if (rec.extra) showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' }, rec.extra);
   });
 }
+
+/** ขั้นตอน 3 ขั้น: 1 ส่งเข้าระบบ → 2 ผู้อนุมัติเซ็น → 3 ส่ง LINE / อีเมล  (done = จำนวนขั้นที่เสร็จ, rejected = ไม่อนุมัติ) */
+function tracker(done, rejected, mini) {
+  const steps = ['ส่งเข้าระบบ', rejected ? 'ไม่อนุมัติ' : 'ผู้อนุมัติเซ็น', 'ส่ง LINE / อีเมล'];
+  return `<ol class="track${mini ? ' mini' : ''}">${steps.map((s, i) => {
+    const cls = rejected && i === 1 ? 'no' : i < done ? 'done' : i === done && !rejected ? 'now' : '';
+    return `<li class="${cls}"><span class="dot">${cls === 'done' ? ICON.check : cls === 'no' ? ICON.close : i + 1}</span><span class="lbl">${s}</span></li>`;
+  }).join('')}</ol>`;
+}
+function stepOf(r) { return r.status === ST.APPROVED ? (r.forwarded ? 3 : 2) : 1; }
 
 /** แสดงผลการส่งอีเมล เฉพาะอีเมลที่ผู้เบิกกรอกเอง (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
 function showMailStatus(s, extra) {
@@ -1407,6 +1479,7 @@ function segment(s) {
 
 /** แปลงหน้า PDF เป็นรูป (ใช้ทั้งพรีวิวและพิมพ์ — ทำงานได้ทั้งคอมและมือถือ) */
 async function renderImages(bytes, scale) {
+  pdfjsReady();
   const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
   const out = [];
   for (let n = 1; n <= doc.numPages; n++) {
@@ -1454,12 +1527,31 @@ function showTab(t) {
 
 let HIST_FILTER = '';
 function loadHistory() {
-  $('#histSub').textContent = 'กำลังโหลด...';
-  $('#hist').innerHTML = '<div class="loading h-empty"><div class="spin"></div>กำลังโหลด...</div>';
-  run('getHistory', 200).then(rows => { HISTORY = rows; renderHistory(); }).catch(showErr);
+  if (HISTORY.length) renderHistory(true); // แสดงข้อมูลล่าสุดในเครื่องทันที แล้วอัปเดตเบื้องหลัง
+  else {
+    $('#histSub').textContent = 'กำลังโหลด...';
+    $('#hist').innerHTML = '<div class="loading h-empty"><div class="spin"></div>กำลังโหลด...</div>';
+  }
+  refreshHistory().catch(showErr);
+}
+function refreshHistory() {
+  return run('getHistory', 200).then(rows => {
+    setHistory(rows);
+    if (!$('#viewHist').classList.contains('hidden')) renderHistory();
+  });
+}
+function setHistory(rows) {
+  HISTORY = rows;
+  try { localStorage.setItem('sr_hist', JSON.stringify(rows)); } catch (e) { /* ignore */ }
+  updatePendingBadge();
+}
+/** จำนวนใบรออนุมัติ บนแท็บ "ประวัติ" */
+function updatePendingBadge() {
+  const n = HISTORY.filter(r => r.status === ST.PENDING).length;
+  const b = $('#tabHist'); if (b) b.dataset.n = n ? String(n) : '';
 }
 
-function renderHistory() {
+function renderHistory(stale) {
   // ตัวกรองบริษัท
   const counts = {};
   HISTORY.forEach(r => { counts[r.company || ''] = (counts[r.company || ''] || 0) + 1; });
@@ -1476,20 +1568,23 @@ function renderHistory() {
   const rows = HISTORY.filter(r =>
     (!HIST_FILTER || (HIST_FILTER === '__pending' ? r.status === ST.PENDING : HIST_FILTER === '__none' ? !r.company : r.company === HIST_FILTER)) &&
     (!q || [r.docNo, r.company, r.customer, r.requester, r.purpose].join(' ').toLowerCase().includes(q)));
-  $('#histSub').textContent = rows.length === HISTORY.length ? `ทั้งหมด ${HISTORY.length} ใบ` : `แสดง ${rows.length} จาก ${HISTORY.length} ใบ`;
+  $('#histSub').textContent = (rows.length === HISTORY.length ? `ทั้งหมด ${HISTORY.length} ใบ` : `แสดง ${rows.length} จาก ${HISTORY.length} ใบ`)
+    + (nPending ? ` · รออนุมัติ ${nPending}` : '') + (stale ? ' · กำลังอัปเดต...' : '');
 
   $('#hist').innerHTML = rows.length ? rows.map(r => {
     const c = INIT.companies.find(x => x.name === r.company), logo = logoOf(c);
     const st = r.status || '';
     const cls = st === ST.APPROVED || /จัดส่ง|เสร็จ/.test(st) ? ' ok' : st === ST.REJECTED ? ' no' : '';
     const meta = [['ลูกค้า', r.customer], ['ผู้เบิก', r.requester], ['วัตถุประสงค์', r.purpose],
-      [st === ST.REJECTED ? 'ไม่อนุมัติโดย' : 'อนุมัติโดย', r.approver ? r.approver + (r.reason ? ' — ' + r.reason : '') : '']].filter(m => m[1]);
+      [st === ST.REJECTED ? 'ไม่อนุมัติโดย' : 'อนุมัติโดย', r.approver ? r.approver + (r.reason ? ' — ' + r.reason : '') : ''],
+      ['ส่งต่อ', r.forwarded ? String(r.forwarded).split('\n').pop() : '']].filter(m => m[1]);
     const action = st === ST.PENDING ? `<button type="button" class="btn btn-primary h-act" data-approve="${esc(r.docNo)}">${ICON.pen}เซ็นอนุมัติ</button>`
       : st === ST.APPROVED ? `<button type="button" class="btn h-act h-send" data-send="${esc(r.docNo)}">${ICON.send}ส่งต่อ</button>` : '';
     return `<article class="card h-card" style="--c:${c ? c.color : '#c7ccd6'}">
       <div class="h-top">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
         <div class="h-id"><b>${esc(r.docNo)}</b><span>${esc(r.docDate)}${c ? ' · ' + esc(c.prefix) : ''} · ${esc(r.count)} รายการ</span></div>
-        ${st ? `<span class="status${cls}">${esc(st)}</span>` : ''}</div>
+        ${st ? `<span class="status${cls}">${esc(st === ST.APPROVED && r.forwarded ? 'ส่งต่อแล้ว' : st)}</span>` : ''}</div>
+      ${tracker(stepOf(r), st === ST.REJECTED, true)}
       ${meta.length ? `<dl class="h-meta">${meta.map(m => `<div><dt>${m[0]}</dt><dd title="${esc(m[1])}">${esc(m[1])}</dd></div>`).join('')}</dl>` : ''}
       <div class="h-foot">
         ${r.pdf ? `<a class="btn btn-tint h-pdf" href="${esc(r.pdf)}" target="_blank">${ICON.doc}PDF</a>` : ''}
@@ -1597,6 +1692,7 @@ async function showApproveForm() {
   const r = APV.req, d = r.data;
   const c = INIT.companies.find(x => x.name === d.company);
   openSheet(`<div class="sheet-h"><h3>เซ็นอนุมัติ ${esc(r.docNo)}</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    ${tracker(1)}
     <div class="apv-sum">${c ? `<img src="${logoOf(c)}" alt="">` : ''}
       <div><b>${esc(d.requesterName || '-')}</b>${d.requesterDept ? ' · ' + esc(d.requesterDept) : ''}<br>
       <span>${esc(d.purpose || 'ไม่ระบุวัตถุประสงค์')} · ${d.items.length} รายการ</span></div></div>
@@ -1639,7 +1735,7 @@ async function doApprove() {
     Object.assign(APV, { bytes, url: res.url, approver: name });
     APV.req.status = ST.APPROVED;
     const h = HISTORY.find(x => x.docNo === APV.docNo);
-    if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; renderHistory(); }
+    if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; setHistory(HISTORY); renderHistory(); }
     openSend(APV.docNo, true);
   } catch (e) {
     err.textContent = errMsg(e);
@@ -1660,7 +1756,7 @@ async function doReject() {
     const reason = $('#rejReason').value.trim();
     await run('rejectRequest', APV.docNo, APV.pin, name, reason);
     const h = HISTORY.find(x => x.docNo === APV.docNo);
-    if (h) { h.status = ST.REJECTED; h.approver = name; h.reason = reason; renderHistory(); }
+    if (h) { h.status = ST.REJECTED; h.approver = name; h.reason = reason; setHistory(HISTORY); renderHistory(); }
     const no = APV.docNo;
     closeSheet(); toast('บันทึก "ไม่อนุมัติ" ' + no + ' แล้ว'); setTimeout(hideToast, 3000);
   } catch (e) {
@@ -1676,8 +1772,9 @@ function openSend(docNo, justApproved) {
   const pdf = APV.url || h.pdf, by = APV.approver || (APV.req && APV.req.approver) || h.approver || '';
   openSheet(`<div class="sheet-h">${justApproved ? '' : `<h3>ส่งต่อ ${esc(docNo)}</h3>`}<button class="close" onclick="closeSheet()">${ICON.close}</button></div>
     ${justApproved ? `<div class="done-icon">${ICON.check}</div><div class="docno">${esc(docNo)}</div>
-      <p class="apv-lead" style="text-align:center">อนุมัติแล้ว · เก็บใบเบิกที่มีลายเซ็นใน Google Drive แล้ว</p>`
+      <p class="done-sub">อนุมัติแล้ว · ขั้นสุดท้าย ส่งใบเบิกที่เซ็นแล้วเข้ากลุ่ม LINE หรืออีเมล</p>`
       : `<p class="apv-lead">${by ? 'อนุมัติโดย ' + esc(by) + ' · ' : ''}ส่งใบเบิกฉบับที่เซ็นแล้ว</p>`}
+    <div id="sendTrack">${tracker(h.forwarded ? 3 : 2)}</div>
     ${APV.pin ? '' : pinField('sendPin', 'PIN ผู้อนุมัติ')}
     <div class="send-box">
       <h4>${ICON.mail}ส่งอีเมล <span class="opt">แนบ PDF ที่เซ็นแล้ว · สูงสุด 2 อีเมล</span></h4>
@@ -1716,6 +1813,7 @@ function openSend(docNo, justApproved) {
       btn.disabled = true; setStatus(st, 'wait', 'กำลังส่งอีเมล...');
       await run('sendApprovedEmail', docNo, p, mails);
       APV.pin = p;
+      markForwarded(docNo);
       setStatus(st, 'ok', 'ส่งอีเมลแล้ว ถึง ' + mails.join(', '));
       toast('📧 ส่งอีเมลแล้ว'); setTimeout(hideToast, 3000);
     } catch (e) { setStatus(st, 'err', errMsg(e)); pinFailed(e); }
@@ -1728,11 +1826,19 @@ function openSend(docNo, justApproved) {
       btn.disabled = true; setStatus(st, 'wait', 'กำลังส่งไปกลุ่ม LINE...');
       const r = await run('sendToLine', docNo, p);
       APV.pin = p;
+      markForwarded(docNo);
       setStatus(st, 'ok', 'ส่งไปกลุ่ม LINE "' + (r.group || 'Sample') + '" แล้ว');
       toast('💬 ส่งไปกลุ่ม LINE แล้ว'); setTimeout(hideToast, 3000);
     } catch (e) { setStatus(st, 'err', 'ส่งไป LINE ไม่สำเร็จ — ' + errMsg(e)); pinFailed(e); }
     btn.disabled = false;
   };
+}
+
+/** ขั้นที่ 3 เสร็จ (ส่ง LINE / อีเมลแล้ว) — อัปเดตแถบขั้นตอน + ประวัติ */
+function markForwarded(docNo) {
+  if ($('#sendTrack')) $('#sendTrack').innerHTML = tracker(3);
+  const h = HISTORY.find(x => x.docNo === docNo);
+  if (h) { h.forwarded = h.forwarded || 'ส่งแล้ว'; setHistory(HISTORY); if (!$('#viewHist').classList.contains('hidden')) renderHistory(); }
 }
 
 /** ผู้อนุมัติผูก LINE ส่วนตัว เพื่อรับแจ้งเตือนใบเบิกใหม่ */
