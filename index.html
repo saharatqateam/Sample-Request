@@ -450,6 +450,42 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
   .item .name-in{font-size:16px}
 }
 
+/* ---------- อนุมัติ ---------- */
+.status.no{background:#fdecec;color:#c62828}
+.chip.pend{color:#b25e00}
+.chip.pend.on{background:#ff9500;color:#fff}
+.hist-btns{display:flex;gap:10px}
+.h-foot .sp{flex:1}
+.h-foot .btn.h-pdf,.h-foot .btn.h-act{margin-left:0}
+.h-foot .btn.h-send{background:#06C755;color:#fff;box-shadow:4px 4px 12px rgba(6,199,85,.3),-3px -3px 9px var(--neu-l)}
+.pending-note{display:flex;gap:10px;align-items:flex-start;margin:16px auto 0;max-width:440px;padding:12px 14px;border-radius:16px;background:#fff4e5;color:#8a4b00;font-size:14px;line-height:1.55;text-align:left}
+.pending-note svg{width:20px;height:20px;flex:none;margin-top:2px}
+.apv-lead{margin:0 0 14px;color:var(--muted);font-size:15px}
+.err-line{color:var(--danger);font-size:14px;min-height:20px;margin-top:6px}
+.pin-in{letter-spacing:.3em;font-size:20px}
+.apv-sum{display:flex;gap:12px;align-items:center;margin:0 0 12px;font-size:15px;line-height:1.45}
+.apv-sum img{width:42px;height:42px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
+.apv-sum span{color:var(--muted);font-size:14px}
+.apv-paper{max-height:44vh;overflow:auto}
+.apv-form{display:grid;gap:14px;margin-top:16px}
+.sig{position:relative;height:200px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae3,inset 3px 3px 8px rgba(0,0,0,.05);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.sig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sig-ph{position:absolute;left:0;right:0;top:40%;text-align:center;color:#b8bfcc;font-size:18px;pointer-events:none}
+.sig.has .sig-ph{display:none}
+.sig-line{position:absolute;left:28px;right:28px;bottom:46px;border-bottom:1.5px dashed #cfd5df;pointer-events:none}
+.sig-clear{position:absolute;top:10px;right:10px;border:0;background:#eef1f6;border-radius:12px;padding:6px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.btn-no{color:var(--danger)}
+.btn-no.armed{background:var(--danger);color:#fff}
+.send-box{display:grid;gap:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.6);margin-bottom:2px}
+.send-box h4{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.send-box h4 svg{width:18px;height:18px}
+.send-box .mail-status{margin-top:0}
+.send-mails{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reg-steps{margin:0;padding-left:22px;display:grid;gap:12px;font-size:15px}
+.reg-steps .btn-line{margin-top:8px;text-decoration:none}
+.reg-code{font-size:34px;font-weight:700;letter-spacing:.25em;text-align:center;padding:12px;border-radius:16px;background:#fff;margin-top:8px;user-select:all}
+@media (max-width:640px){.send-mails{grid-template-columns:1fr}.sig{height:180px}.hist-btns{gap:8px}.apv-paper{max-height:38vh}}
+
 /* ---------- Print ---------- */
 #printArea{display:none}
 @media print{
@@ -559,10 +595,9 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
         <section class="card compact mobile-only">
           <div class="card-h"><span class="step">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-            <h2>ส่งอีเมลเพิ่มถึง</h2><span class="tag">ไม่บังคับ</span></div>
-          <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป เพื่อขออนุมัติ">
-            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div>
-            <button type="button" class="btn btn-line" data-act="line" onclick="act('line')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.53 7.28 8.3 7.9.32.07.76.21.87.49.1.25.06.64.03.9l-.14.84c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.15 14.3 22 12.75 22 11c0-4.42-4.48-8-10-8zm-3.6 10.5H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.5h1.5a.5.5 0 0 1 0 1zm2.1-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0v4zm4.8 0a.5.5 0 0 1-.9.3L12.4 10.6V13a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.7V9a.5.5 0 0 1 1 0v4zm3.2-2.5a.5.5 0 0 1 0 1h-1.5v1h1.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-1.5v1h1.5z"/></svg>ส่งไปกลุ่ม LINE Sample</button></div>
+            <h2>ส่งอีเมลขออนุมัติถึง</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
+            <div class="mail-note">ใบเบิกต้องให้ผู้จัดการทั่วไปเซ็นอนุมัติก่อน จึงส่งเข้ากลุ่ม LINE ได้</div></div>
         </section>
       </form>
 
@@ -577,10 +612,9 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <div><b id="stBio">0</b>ไบโอ</div>
           </div>
           <div class="f mail-f">
-            <label>ส่งอีเมลเพิ่มถึง <span class="opt">ไม่บังคับ</span></label>
+            <label>ส่งอีเมลขออนุมัติถึง <span class="opt">ไม่บังคับ</span></label>
             <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
-            <div class="mail-note">ผู้ดูแลระบบได้รับอีเมลแจ้งเตือนทุกใบอยู่แล้ว</div>
-            <button type="button" class="btn btn-line" data-act="line" onclick="act('line')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.53 7.28 8.3 7.9.32.07.76.21.87.49.1.25.06.64.03.9l-.14.84c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.15 14.3 22 12.75 22 11c0-4.42-4.48-8-10-8zm-3.6 10.5H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.5h1.5a.5.5 0 0 1 0 1zm2.1-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0v4zm4.8 0a.5.5 0 0 1-.9.3L12.4 10.6V13a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.7V9a.5.5 0 0 1 1 0v4zm3.2-2.5a.5.5 0 0 1 0 1h-1.5v1h1.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-1.5v1h1.5z"/></svg>ส่งไปกลุ่ม LINE Sample</button>
+            <div class="mail-note">ใบเบิกต้องให้ผู้จัดการทั่วไปเซ็นอนุมัติก่อน จึงส่งเข้ากลุ่ม LINE ได้</div>
           </div>
           <div class="btn-col">
             <button class="btn btn-primary" data-act="print" onclick="act('print')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>บันทึกและพิมพ์</button>
@@ -596,8 +630,12 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
   <div id="viewHist" class="hidden">
     <div class="hist-head">
       <div><h1>ประวัติการเบิก</h1><p id="histSub">กำลังโหลด...</p></div>
-      <button type="button" class="btn btn-tint hist-refresh" onclick="loadHistory()" title="โหลดใหม่">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>รีเฟรช</span></button>
+      <div class="hist-btns">
+        <button type="button" class="btn btn-tint hist-refresh" onclick="openLineReg()" title="ผู้อนุมัติรับแจ้งเตือนใบเบิกใหม่ทาง LINE">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>แจ้งเตือน LINE</span></button>
+        <button type="button" class="btn btn-tint hist-refresh" onclick="loadHistory()" title="โหลดใหม่">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>รีเฟรช</span></button>
+      </div>
     </div>
     <div class="hist-tools">
       <div class="search-box">
@@ -681,7 +719,9 @@ const LAYOUT = {
     approver: { cx: 101,   y: 76, w: 74 },
     preparer: { cx: 251,   y: 76, w: 112 },
     issuer:   { cx: 440.5, y: 76, w: 108 }
-  }
+  },
+  approveSign: { cx: 101, y: 80, w: 104, h: 24 },   // รูปลายเซ็นผู้อนุมัติ (เหนือบรรทัดชื่อ)
+  approveDate: { x: 75, y: 41, w: 72 }              // วันที่อนุมัติ (ทับเส้นจุด "วันที่ ..../..../....")
 };
 
 const ICON = {
@@ -693,7 +733,12 @@ const ICON = {
   doc:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
   down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
-  ext:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>'
+  ext:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>',
+  pen:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  bell:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  send:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  mail:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  line:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.53 7.28 8.3 7.9.32.07.76.21.87.49.1.25.06.64.03.9l-.14.84c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.15 14.3 22 12.75 22 11c0-4.42-4.48-8-10-8zm-3.6 10.5H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.5h1.5a.5.5 0 0 1 0 1zm2.1-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0v4zm4.8 0a.5.5 0 0 1-.9.3L12.4 10.6V13a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.7V9a.5.5 0 0 1 1 0v4zm3.2-2.5a.5.5 0 0 1 0 1h-1.5v1h1.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-1.5v1h1.5z"/></svg>'
 };
 const DEFAULT_ACCENT = '#0071e3';
 const APP_ICON = 'https://saharatqateam.github.io/Sample-Request/icons/icon-192.png';
@@ -751,6 +796,12 @@ document.addEventListener('DOMContentLoaded', () => {
       `<option value="${esc(p.code || p.name)}">${esc([p.type, p.name, p.lot ? 'Lot ' + p.lot : ''].filter(Boolean).join(' · '))}</option>`).join('');
     addItem();
     loadAssets().catch(() => {}); // โหลดล่วงหน้า ให้กดพิมพ์ได้เร็ว
+    // ลิงก์จากอีเมล / LINE ผู้อนุมัติ: ?approve=<เลขที่ใบเบิก> → เปิดหน้าเซ็นอนุมัติ
+    const ap = new URLSearchParams(location.search).get('approve');
+    if (ap) {
+      history.replaceState(null, '', location.pathname);
+      showTab('hist'); openApprove(ap);
+    }
   }).catch(showErr);
 });
 
@@ -1052,7 +1103,6 @@ async function act(kind) {
     if (kind === 'print') await printPdf(rec.bytes);
     else if (kind === 'pdf') downloadPdf(rec.bytes, rec.fileName);
     openDone(rec, kind);
-    if (kind === 'line') sendLine(rec);
   } catch (err) { showErr(err); }
   setWorking(false);
 }
@@ -1087,7 +1137,10 @@ function openSheet(html, wide) {
   $('#scrim').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
-function closeSheet() { $('#scrim').classList.remove('open'); document.body.style.overflow = ''; }
+function closeSheet() {
+  $('#scrim').classList.remove('open'); document.body.style.overflow = '';
+  if (typeof APV !== 'undefined') { APV = null; SIG = null; } // ลืม PIN ผู้อนุมัติทันทีที่ปิดหน้าต่าง
+}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 async function openPreview(d) {
@@ -1109,11 +1162,10 @@ function openDone(rec, kind) {
   openSheet(`<div class="sheet-h"><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
     <div class="done-icon">${ICON.check}</div>
     <div class="docno">${esc(rec.docNo)}</div>
-    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : kind === 'line' ? 'บันทึกแล้ว' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
-    ${rec.extra ? `<div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลถึง ${esc(rec.extra)}...</div>` : ''}
-    <div class="mail-status${rec.lineSent ? ' ok' : ''}" id="lineStatus" ${kind === 'line' || rec.lineSent ? '' : 'style="display:none"'}>${rec.lineSent ? ICON.check + '<span>ส่งไปกลุ่ม LINE แล้ว</span>' : ''}</div>
+    <p style="text-align:center;color:var(--muted);margin:4px 0 0">${kind === 'print' ? 'บันทึกแล้ว และส่งไปที่เครื่องพิมพ์' : 'บันทึกแล้ว และดาวน์โหลดไฟล์ PDF'}${c ? '<br>' + esc(c.name) : ''}</p>
+    <div class="pending-note">${ICON.clock}<span><b>รอผู้จัดการทั่วไปเซ็นอนุมัติ</b><br>ระบบแจ้งผู้อนุมัติแล้ว หลังเซ็นอนุมัติจึงส่งเข้ากลุ่ม LINE หรืออีเมลได้</span></div>
+    ${rec.extra ? `<div class="mail-status" id="mailStatus"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งอีเมลขออนุมัติถึง ${esc(rec.extra)}...</div>` : ''}
     <div class="actions">
-      ${rec.lineSent ? '' : `<button class="btn btn-line full" id="btnLineDone" style="margin:0" onclick="sendLine(SAVED)">${$('.btn-line svg') ? $('.btn-line svg').outerHTML : ''}ส่งไปกลุ่ม LINE Sample</button>`}
       <button class="btn btn-tint" onclick="printPdf(SAVED.bytes)">${ICON.print}พิมพ์อีกครั้ง</button>
       <button class="btn btn-tint" onclick="downloadPdf(SAVED.bytes,SAVED.fileName)">${ICON.down}ดาวน์โหลด PDF</button>
       <a class="btn btn-plain full" id="driveLink" style="text-decoration:none;pointer-events:none;opacity:.5" target="_blank"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังเก็บไฟล์ใน Google Drive</a>
@@ -1130,35 +1182,12 @@ function openDone(rec, kind) {
   });
 }
 
-/** ส่งใบเบิกเข้ากลุ่ม LINE (รอให้ไฟล์ PDF ขึ้น Drive ก่อน) */
-async function sendLine(rec) {
-  if (!rec || rec.lineSending) return;
-  rec.lineSending = true;
-  const el = $('#lineStatus'), btn = $('#btnLineDone');
-  if (btn) btn.style.display = 'none';
-  if (el) { el.style.display = ''; el.className = 'mail-status'; el.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังส่งไปกลุ่ม LINE...'; }
-  try {
-    await rec.upload;
-    const r = await run('sendToLine', rec.docNo);
-    rec.lineSent = true;
-    const msg = 'ส่งไปกลุ่ม LINE "' + (r.group || 'Sample') + '" แล้ว';
-    if ($('#lineStatus')) { $('#lineStatus').className = 'mail-status ok'; $('#lineStatus').innerHTML = ICON.check + '<span>' + esc(msg) + '</span>'; }
-    toast('💬 ' + msg); setTimeout(hideToast, 3500);
-  } catch (err) {
-    const msg = 'ส่งไป LINE ไม่สำเร็จ — ' + (err && err.message ? err.message : err);
-    if ($('#lineStatus')) { $('#lineStatus').className = 'mail-status err'; $('#lineStatus').innerHTML = ICON.close + '<span>' + esc(msg) + '</span>'; }
-    if ($('#btnLineDone')) $('#btnLineDone').style.display = '';
-    toast(msg, true);
-  }
-  rec.lineSending = false;
-}
-
 /** แสดงผลการส่งอีเมล เฉพาะอีเมลที่ผู้เบิกกรอกเอง (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
 function showMailStatus(s, extra) {
   const el = $('#mailStatus');
   const ok = s && s.emailed && (s.emailTo || []).includes(extra);
-  const msg = ok ? 'ส่งอีเมลแล้ว ถึง ' + extra
-    : 'ส่งอีเมลถึง ' + extra + ' ไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
+  const msg = ok ? 'ส่งอีเมลขออนุมัติถึง ' + extra + ' แล้ว'
+    : 'ส่งอีเมลขออนุมัติถึง ' + extra + ' ไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
   if (el) {
     el.className = 'mail-status ' + (ok ? 'ok' : 'err');
     el.innerHTML = (ok ? ICON.check : ICON.close) + '<span>' + esc(msg) + '</span>';
@@ -1191,7 +1220,8 @@ async function loadAssets() {
   try { return await ASSETS; } catch (e) { ASSETS = null; throw e; }
 }
 
-async function buildPdf(d, docNo) {
+/** sign (ไม่บังคับ) = { png: Uint8Array ลายเซ็น, date: 'YYYY-MM-DD' } → วางในช่อง "ผู้อนุมัติเบิกสินค้า" */
+async function buildPdf(d, docNo, sign) {
   const a = await loadAssets();
   const { PDFDocument, rgb } = PDFLib;
   const tplBytes = fromBase64(a.template);
@@ -1252,6 +1282,20 @@ async function buildPdf(d, docNo) {
   const co = INIT.companies.find(c => c.name === d.company);
   const logo = logoOf(co);
   const logoImg = logo ? await pdf.embedJpg(fromBase64(logo.split(',')[1])) : null;
+  const sigImg = sign && sign.png ? await pdf.embedPng(sign.png) : null;
+  function drawSign() {
+    const S = L.approveSign;
+    if (sigImg) {
+      const k = Math.min(S.w / sigImg.width, S.h / sigImg.height);
+      const w = sigImg.width * k, h = sigImg.height * k;
+      page.drawImage(sigImg, { x: S.cx - w / 2, y: S.y, width: w, height: h });
+    }
+    if (sign && sign.date) {
+      const D = L.approveDate;
+      page.drawRectangle({ x: D.x, y: D.y - 3, width: D.w, height: 12, color: rgb(1, 1, 1) }); // ปิดเส้นจุด แล้วเขียนวันที่
+      text(thaiShortDate(sign.date), { cx: D.x + D.w / 2, y: D.y, w: D.w, size: 9 });
+    }
+  }
 
   pdf.getPages().forEach((pg, p) => {
     page = pg;
@@ -1314,6 +1358,7 @@ async function buildPdf(d, docNo) {
   text(d.approver, L.sign.approver);
   text(d.preparer, L.sign.preparer);
   text(d.issuer, L.sign.issuer);
+  drawSign();
   }
 
   pdf.setTitle('ใบเบิกตัวอย่างสินค้า ' + docNo);
@@ -1383,30 +1428,37 @@ function renderHistory() {
   // ตัวกรองบริษัท
   const counts = {};
   HISTORY.forEach(r => { counts[r.company || ''] = (counts[r.company || ''] || 0) + 1; });
+  const nPending = HISTORY.filter(r => r.status === ST.PENDING).length;
   const filters = [{ key: '', label: 'ทั้งหมด', n: HISTORY.length }]
+    .concat(nPending ? [{ key: '__pending', label: 'รออนุมัติ', n: nPending, cls: ' pend' }] : [])
     .concat(INIT.companies.filter(c => counts[c.name]).map(c => ({ key: c.name, label: c.prefix, n: counts[c.name], logo: logoOf(c), color: c.color })))
     .concat(counts[''] ? [{ key: '__none', label: 'ไม่ระบุบริษัท', n: counts[''] }] : []);
   if (!filters.some(f => f.key === HIST_FILTER)) HIST_FILTER = '';
   $('#histFilter').innerHTML = filters.map(f =>
-    `<button type="button" class="chip${f.key === HIST_FILTER ? ' on' : ''}" data-key="${esc(f.key)}">${f.logo ? `<img src="${f.logo}" alt="">` : ''}${esc(f.label)} <span class="n">${f.n}</span></button>`).join('');
+    `<button type="button" class="chip${f.cls || ''}${f.key === HIST_FILTER ? ' on' : ''}" data-key="${esc(f.key)}">${f.logo ? `<img src="${f.logo}" alt="">` : ''}${esc(f.label)} <span class="n">${f.n}</span></button>`).join('');
 
   const q = $('#histSearch').value.trim().toLowerCase();
   const rows = HISTORY.filter(r =>
-    (!HIST_FILTER || (HIST_FILTER === '__none' ? !r.company : r.company === HIST_FILTER)) &&
+    (!HIST_FILTER || (HIST_FILTER === '__pending' ? r.status === ST.PENDING : HIST_FILTER === '__none' ? !r.company : r.company === HIST_FILTER)) &&
     (!q || [r.docNo, r.company, r.customer, r.requester, r.purpose].join(' ').toLowerCase().includes(q)));
   $('#histSub').textContent = rows.length === HISTORY.length ? `ทั้งหมด ${HISTORY.length} ใบ` : `แสดง ${rows.length} จาก ${HISTORY.length} ใบ`;
 
   $('#hist').innerHTML = rows.length ? rows.map(r => {
     const c = INIT.companies.find(x => x.name === r.company), logo = logoOf(c);
-    const ok = /อนุมัติแล้ว|จัดส่ง|เสร็จ/.test(r.status || '');
-    const meta = [['ลูกค้า', r.customer], ['ผู้เบิก', r.requester], ['วัตถุประสงค์', r.purpose]].filter(m => m[1]);
+    const st = r.status || '';
+    const cls = st === ST.APPROVED || /จัดส่ง|เสร็จ/.test(st) ? ' ok' : st === ST.REJECTED ? ' no' : '';
+    const meta = [['ลูกค้า', r.customer], ['ผู้เบิก', r.requester], ['วัตถุประสงค์', r.purpose],
+      [st === ST.REJECTED ? 'ไม่อนุมัติโดย' : 'อนุมัติโดย', r.approver ? r.approver + (r.reason ? ' — ' + r.reason : '') : '']].filter(m => m[1]);
+    const action = st === ST.PENDING ? `<button type="button" class="btn btn-primary h-act" data-approve="${esc(r.docNo)}">${ICON.pen}เซ็นอนุมัติ</button>`
+      : st === ST.APPROVED ? `<button type="button" class="btn h-act h-send" data-send="${esc(r.docNo)}">${ICON.send}ส่งต่อ</button>` : '';
     return `<article class="card h-card" style="--c:${c ? c.color : '#c7ccd6'}">
       <div class="h-top">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
-        <div class="h-id"><b>${esc(r.docNo)}</b><span>${esc(r.docDate)}${c ? ' · ' + esc(c.prefix) : ''}</span></div>
-        ${r.status ? `<span class="status${ok ? ' ok' : ''}">${esc(r.status)}</span>` : ''}</div>
+        <div class="h-id"><b>${esc(r.docNo)}</b><span>${esc(r.docDate)}${c ? ' · ' + esc(c.prefix) : ''} · ${esc(r.count)} รายการ</span></div>
+        ${st ? `<span class="status${cls}">${esc(st)}</span>` : ''}</div>
       ${meta.length ? `<dl class="h-meta">${meta.map(m => `<div><dt>${m[0]}</dt><dd title="${esc(m[1])}">${esc(m[1])}</dd></div>`).join('')}</dl>` : ''}
-      <div class="h-foot"><span class="cnt">${esc(r.count)} รายการ</span>
-        ${r.pdf ? `<a class="btn btn-tint" href="${esc(r.pdf)}" target="_blank">${ICON.doc}PDF</a>` : '<span style="margin-left:auto"></span>'}
+      <div class="h-foot">
+        ${r.pdf ? `<a class="btn btn-tint h-pdf" href="${esc(r.pdf)}" target="_blank">${ICON.doc}PDF</a>` : ''}
+        <span class="sp"></span>${action}
         <button type="button" class="icon-btn h-del" data-doc="${esc(r.docNo)}" title="ลบใบเบิกนี้" aria-label="ลบ ${esc(r.docNo)}">${ICON.trash}</button></div>
     </article>`;
   }).join('') : '<div class="loading h-empty">ไม่พบรายการ</div>';
@@ -1453,6 +1505,310 @@ document.addEventListener('click', e => {
   };
 });
 
+/* ================= อนุมัติ (ผู้จัดการทั่วไป) ================= */
+const ST = { PENDING: 'รออนุมัติ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ไม่อนุมัติ' };
+// หน้าต่างอนุมัติที่เปิดอยู่ — PIN อยู่ในหน่วยความจำจนปิดหน้าต่างเท่านั้น ไม่บันทึกลงเครื่อง
+let APV = null, SIG = null;
+const SPIN = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>';
+
+function pinField(id, label) {
+  return `<div class="f"><label>${label}</label><input class="in pin-in" id="${id}" type="password" inputmode="numeric" autocomplete="new-password" name="pin-${Date.now()}" data-lpignore="true" maxlength="12" placeholder="••••"></div>`;
+}
+function setStatus(el, state, msg) {
+  if (!el) return;
+  el.style.display = '';
+  el.className = 'mail-status' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
+  el.innerHTML = (state === 'ok' ? ICON.check : state === 'err' ? ICON.close : SPIN) + '<span>' + esc(msg) + '</span>';
+}
+function errMsg(e) { return e && e.message ? e.message : String(e); }
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-approve]'); if (a) return openApprove(a.dataset.approve);
+  const s = e.target.closest('[data-send]'); if (s) return openSend(s.dataset.send);
+});
+
+/** ขั้นที่ 1: ใส่ PIN ผู้อนุมัติ แล้วโหลดใบเบิก */
+function openApprove(docNo) {
+  APV = { docNo, pin: '' };
+  openSheet(`<div class="sheet-h"><h3>เซ็นอนุมัติ ${esc(docNo)}</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <p class="apv-lead">สำหรับผู้จัดการทั่วไป · ใส่ PIN ผู้อนุมัติเพื่อเปิดใบเบิก</p>
+    ${pinField('apvPin', 'PIN ผู้อนุมัติ')}
+    <div class="err-line" id="apvErr"></div>
+    <div class="actions"><button class="btn btn-tint" onclick="closeSheet()">ยกเลิก</button><button class="btn btn-primary" id="apvOpen">เปิดใบเบิก</button></div>`);
+  const pin = $('#apvPin');
+  pin.value = '';
+  setTimeout(() => pin.focus(), 300);
+  pin.addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#apvOpen').click(); });
+  $('#apvOpen').onclick = async () => {
+    const btn = $('#apvOpen'), p = pin.value.trim();
+    if (!p) { $('#apvErr').textContent = 'กรุณาใส่ PIN'; return pin.focus(); }
+    btn.disabled = true; btn.innerHTML = SPIN + 'กำลังเปิด...';
+    try {
+      const [req] = await Promise.all([run('getRequest', docNo, p), loadAssets()]);
+      APV.pin = p; APV.req = req;
+      if (req.status === ST.APPROVED) return openSend(docNo);
+      if (req.status && req.status !== ST.PENDING) throw new Error('ใบเบิกนี้' + req.status + 'แล้ว');
+      showApproveForm();
+    } catch (err) {
+      if (!APV.req) { pin.value = ''; pin.focus(); }
+      $('#apvErr').textContent = errMsg(err);
+      btn.disabled = false; btn.textContent = 'เปิดใบเบิก';
+    }
+  };
+}
+
+/** ขั้นที่ 2: ดูใบเบิก + พิมพ์ชื่อ + เซ็น */
+async function showApproveForm() {
+  const r = APV.req, d = r.data;
+  const c = INIT.companies.find(x => x.name === d.company);
+  openSheet(`<div class="sheet-h"><h3>เซ็นอนุมัติ ${esc(r.docNo)}</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <div class="apv-sum">${c ? `<img src="${logoOf(c)}" alt="">` : ''}
+      <div><b>${esc(d.requesterName || '-')}</b>${d.requesterDept ? ' · ' + esc(d.requesterDept) : ''}<br>
+      <span>${esc(d.purpose || 'ไม่ระบุวัตถุประสงค์')} · ${d.items.length} รายการ</span></div></div>
+    <div class="paper apv-paper" id="paper"><div class="loading"><div class="spin"></div>กำลังจัดหน้า...</div></div>
+    <div class="apv-form">
+      <div class="f"><label>ชื่อผู้อนุมัติ <b>*</b></label><input class="in" id="apvName" autocomplete="off" placeholder="ชื่อ - นามสกุล"></div>
+      <div class="f"><label>ลายเซ็น <b>*</b> <span class="opt">ใช้นิ้ว ปากกา iPad / Tablet หรือเมาส์</span></label>
+        <div class="sig" id="sigBox"><canvas id="sigPad"></canvas><span class="sig-ph">เซ็นชื่อที่นี่</span><span class="sig-line"></span>
+          <button type="button" class="sig-clear" id="sigClear">ล้าง</button></div></div>
+      <div class="f hidden" id="rejWrap"><label>เหตุผลที่ไม่อนุมัติ</label><input class="in" id="rejReason" autocomplete="off" placeholder="ไม่บังคับ"></div>
+    </div>
+    <div class="err-line" id="apvErr"></div>
+    <div class="actions">
+      <button class="btn btn-tint btn-no" id="btnReject">ไม่อนุมัติ</button>
+      <button class="btn btn-primary" id="btnApprove">${ICON.pen}อนุมัติและเซ็น</button>
+    </div>`, true);
+  $('#apvName').value = '';
+  SIG = sigPad($('#sigPad'), $('#sigBox'));
+  $('#sigClear').onclick = () => SIG.clear();
+  $('#btnApprove').onclick = doApprove;
+  $('#btnReject').onclick = doReject;
+  try {
+    const bytes = await buildPdf(d, r.docNo);
+    const imgs = await renderImages(bytes, 2);
+    if ($('#paper')) $('#paper').innerHTML = imgs.map((s, i) => `<img src="${s}" alt="หน้า ${i + 1}">`).join('');
+  } catch (err) { if ($('#paper')) $('#paper').innerHTML = '<div class="loading">แสดงตัวอย่างไม่ได้: ' + esc(errMsg(err)) + '</div>'; }
+}
+
+async function doApprove() {
+  const name = $('#apvName').value.trim(), err = $('#apvErr');
+  if (!name) { err.textContent = 'กรุณาพิมพ์ชื่อผู้อนุมัติ'; return $('#apvName').focus(); }
+  if (SIG.empty()) { err.textContent = 'กรุณาเซ็นชื่อในช่องลายเซ็น'; return; }
+  const btn = $('#btnApprove');
+  btn.disabled = $('#btnReject').disabled = true; btn.innerHTML = SPIN + 'กำลังบันทึก...'; err.textContent = '';
+  try {
+    const png = SIG.toPng().split(',')[1];
+    const d = { ...APV.req.data, approver: name };
+    const bytes = await buildPdf(d, APV.docNo, { png: fromBase64(png), date: isoToday() });
+    const res = await run('approveRequest', APV.docNo, APV.pin, name, png, toBase64(bytes));
+    Object.assign(APV, { bytes, url: res.url, approver: name });
+    APV.req.status = ST.APPROVED;
+    const h = HISTORY.find(x => x.docNo === APV.docNo);
+    if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; renderHistory(); }
+    openSend(APV.docNo, true);
+  } catch (e) {
+    err.textContent = errMsg(e);
+    btn.disabled = $('#btnReject').disabled = false; btn.innerHTML = ICON.pen + 'อนุมัติและเซ็น';
+  }
+}
+
+async function doReject() {
+  const btn = $('#btnReject'), err = $('#apvErr');
+  if ($('#rejWrap').classList.contains('hidden')) {
+    $('#rejWrap').classList.remove('hidden'); btn.textContent = 'ยืนยันไม่อนุมัติ'; btn.classList.add('armed');
+    $('#rejReason').focus(); return;
+  }
+  const name = $('#apvName').value.trim();
+  if (!name) { err.textContent = 'กรุณาพิมพ์ชื่อผู้พิจารณา'; return $('#apvName').focus(); }
+  btn.disabled = $('#btnApprove').disabled = true; btn.innerHTML = SPIN + 'กำลังบันทึก...'; err.textContent = '';
+  try {
+    const reason = $('#rejReason').value.trim();
+    await run('rejectRequest', APV.docNo, APV.pin, name, reason);
+    const h = HISTORY.find(x => x.docNo === APV.docNo);
+    if (h) { h.status = ST.REJECTED; h.approver = name; h.reason = reason; renderHistory(); }
+    const no = APV.docNo;
+    closeSheet(); toast('บันทึก "ไม่อนุมัติ" ' + no + ' แล้ว'); setTimeout(hideToast, 3000);
+  } catch (e) {
+    err.textContent = errMsg(e);
+    btn.disabled = $('#btnApprove').disabled = false; btn.textContent = 'ยืนยันไม่อนุมัติ';
+  }
+}
+
+/** ส่งใบที่อนุมัติแล้ว: อีเมล 2 ช่อง + กลุ่ม LINE (ผู้อนุมัติกดส่งเอง) */
+function openSend(docNo, justApproved) {
+  if (!APV || APV.docNo !== docNo) APV = { docNo, pin: '' };
+  const h = HISTORY.find(x => x.docNo === docNo) || {};
+  const pdf = APV.url || h.pdf, by = APV.approver || (APV.req && APV.req.approver) || h.approver || '';
+  openSheet(`<div class="sheet-h">${justApproved ? '' : `<h3>ส่งต่อ ${esc(docNo)}</h3>`}<button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    ${justApproved ? `<div class="done-icon">${ICON.check}</div><div class="docno">${esc(docNo)}</div>
+      <p class="apv-lead" style="text-align:center">อนุมัติแล้ว · เก็บใบเบิกที่มีลายเซ็นใน Google Drive แล้ว</p>`
+      : `<p class="apv-lead">${by ? 'อนุมัติโดย ' + esc(by) + ' · ' : ''}ส่งใบเบิกฉบับที่เซ็นแล้ว</p>`}
+    ${APV.pin ? '' : pinField('sendPin', 'PIN ผู้อนุมัติ')}
+    <div class="send-box">
+      <h4>${ICON.mail}ส่งอีเมล <span class="opt">แนบ PDF ที่เซ็นแล้ว · สูงสุด 2 อีเมล</span></h4>
+      <div class="send-mails">
+        <input class="in" id="sendMail1" type="email" inputmode="email" autocomplete="off" placeholder="อีเมลที่ 1">
+        <input class="in" id="sendMail2" type="email" inputmode="email" autocomplete="off" placeholder="อีเมลที่ 2 (ไม่บังคับ)">
+      </div>
+      <button class="btn btn-tint" id="btnSendMail">${ICON.send}ส่งอีเมล</button>
+      <div class="mail-status" id="sendMailStatus" style="display:none"></div>
+    </div>
+    <button class="btn btn-line" id="btnSendLine">${ICON.line}ส่งไปกลุ่ม LINE</button>
+    <div class="mail-status" id="sendLineStatus" style="display:none"></div>
+    <div class="actions">
+      ${APV.bytes ? `<button class="btn btn-tint" onclick="printPdf(APV.bytes)">${ICON.print}พิมพ์</button>
+        <button class="btn btn-tint" onclick="downloadPdf(APV.bytes,'ใบเบิกตัวอย่าง_'+APV.docNo+'.pdf')">${ICON.down}ดาวน์โหลด PDF</button>` : ''}
+      ${pdf ? `<a class="btn btn-plain full" style="text-decoration:none" href="${esc(pdf)}" target="_blank">${ICON.ext}เปิดไฟล์ใน Google Drive</a>` : ''}
+      <button class="btn btn-primary full" onclick="closeSheet()">เสร็จสิ้น</button>
+    </div>`);
+  const pinEl = $('#sendPin');
+  if (pinEl) { pinEl.value = ''; setTimeout(() => pinEl.focus(), 300); }
+  const getPin = () => {
+    if (APV.pin) return APV.pin;
+    const p = pinEl.value.trim();
+    if (!p) { pinEl.focus(); throw new Error('กรุณาใส่ PIN ผู้อนุมัติ'); }
+    return p;
+  };
+  const pinFailed = e => { if (pinEl && /PIN/.test(errMsg(e))) { pinEl.value = ''; pinEl.focus(); } };
+
+  $('#btnSendMail').onclick = async () => {
+    const st = $('#sendMailStatus'), btn = $('#btnSendMail');
+    const mails = ['#sendMail1', '#sendMail2'].map(s => $(s).value.trim()).filter(Boolean);
+    try {
+      const p = getPin();
+      if (!mails.length) { $('#sendMail1').focus(); throw new Error('กรุณากรอกอีเมลอย่างน้อย 1 ช่อง'); }
+      const bad = mails.find(m => !EMAIL_RE.test(m)); if (bad) throw new Error('อีเมลไม่ถูกต้อง: ' + bad);
+      btn.disabled = true; setStatus(st, 'wait', 'กำลังส่งอีเมล...');
+      await run('sendApprovedEmail', docNo, p, mails);
+      APV.pin = p;
+      setStatus(st, 'ok', 'ส่งอีเมลแล้ว ถึง ' + mails.join(', '));
+      toast('📧 ส่งอีเมลแล้ว'); setTimeout(hideToast, 3000);
+    } catch (e) { setStatus(st, 'err', errMsg(e)); pinFailed(e); }
+    btn.disabled = false;
+  };
+  $('#btnSendLine').onclick = async () => {
+    const st = $('#sendLineStatus'), btn = $('#btnSendLine');
+    try {
+      const p = getPin();
+      btn.disabled = true; setStatus(st, 'wait', 'กำลังส่งไปกลุ่ม LINE...');
+      const r = await run('sendToLine', docNo, p);
+      APV.pin = p;
+      setStatus(st, 'ok', 'ส่งไปกลุ่ม LINE "' + (r.group || 'Sample') + '" แล้ว');
+      toast('💬 ส่งไปกลุ่ม LINE แล้ว'); setTimeout(hideToast, 3000);
+    } catch (e) { setStatus(st, 'err', 'ส่งไป LINE ไม่สำเร็จ — ' + errMsg(e)); pinFailed(e); }
+    btn.disabled = false;
+  };
+}
+
+/** ผู้อนุมัติผูก LINE ส่วนตัว เพื่อรับแจ้งเตือนใบเบิกใหม่ */
+function openLineReg() {
+  openSheet(`<div class="sheet-h"><h3>แจ้งเตือนผู้อนุมัติทาง LINE</h3><button class="close" onclick="closeSheet()">${ICON.close}</button></div>
+    <p class="apv-lead">ผู้จัดการทั่วไปรับแจ้งเตือนใบเบิกใหม่ที่รออนุมัติทาง LINE ส่วนตัว พร้อมปุ่มเปิดหน้าเซ็นอนุมัติ</p>
+    <div id="regIn">${pinField('regPin', 'PIN ผู้อนุมัติ')}<div class="err-line" id="regErr"></div></div>
+    <div id="regOut"></div>
+    <div class="actions"><button class="btn btn-tint" onclick="closeSheet()">ปิด</button><button class="btn btn-primary" id="btnReg">ขอรหัสเชื่อม LINE</button></div>`);
+  const pin = $('#regPin');
+  pin.value = ''; setTimeout(() => pin.focus(), 300);
+  pin.addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#btnReg').click(); });
+  $('#btnReg').onclick = async () => {
+    const btn = $('#btnReg'), p = pin.value.trim();
+    if (!p) { $('#regErr').textContent = 'กรุณาใส่ PIN'; return pin.focus(); }
+    btn.disabled = true; btn.innerHTML = SPIN + 'กำลังขอรหัส...';
+    try {
+      const r = await run('lineRegisterCode', p);
+      $('#regIn').classList.add('hidden');
+      $('#regOut').innerHTML = `<ol class="reg-steps">
+        <li>เพิ่มเพื่อน Boombot ใน LINE <a class="btn btn-line" href="https://line.me/R/ti/p/${encodeURIComponent(r.botId)}" target="_blank" rel="noopener">${ICON.line}เพิ่มเพื่อน Boombot</a></li>
+        <li>พิมพ์รหัสนี้ส่งในแชต Boombot ภายใน 10 นาที<div class="reg-code">${esc(r.code)}</div></li>
+        <li>Boombot ตอบ "ลงทะเบียนรับแจ้งเตือนแล้ว" เป็นอันเสร็จ</li></ol>
+        <p class="apv-lead" style="margin:4px 0 0">ตอนนี้มีผู้รับแจ้งเตือน ${r.approvers} คน · พิมพ์ "ยกเลิก" ในแชต Boombot เพื่อหยุดรับแจ้งเตือน</p>`;
+      btn.textContent = 'ขอรหัสใหม่'; btn.disabled = false;
+      btn.onclick = () => openLineReg();
+    } catch (err) {
+      pin.value = ''; pin.focus();
+      $('#regErr').textContent = errMsg(err);
+      btn.disabled = false; btn.textContent = 'ขอรหัสเชื่อม LINE';
+    }
+  };
+}
+
+/** แผ่นเซ็นชื่อ: Pointer Events (นิ้ว / ปากกา / เมาส์) — ปากกามีน้ำหนักเส้นตามแรงกด, ใช้ปากกาแล้วจะไม่รับสัมผัสฝ่ามือ */
+function sigPad(cv, box) {
+  const INK = '#0d2a8c';
+  const ctx = cv.getContext('2d');
+  let strokes = [], cur = null, penSeen = false;
+  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const wOf = p => p.t === 'pen' ? 0.9 + p.p * 2.8 : 2.4;
+  function seg(c, P, i) { // วาดช่วงที่ i (เส้นโค้งผ่านจุดกึ่งกลาง ให้ลายเซ็นลื่น)
+    const a = P[i - 1], b = P[i], m0 = i > 1 ? mid(P[i - 2], a) : a, m1 = mid(a, b);
+    c.beginPath(); c.lineWidth = (a.w + b.w) / 2;
+    c.moveTo(m0.x, m0.y); c.quadraticCurveTo(a.x, a.y, m1.x, m1.y); c.stroke();
+  }
+  function pts(s, W, H) { return s.map(p => ({ x: p.x * W, y: p.y * H, w: wOf(p) })); }
+  function drawStroke(c, s, W, H) {
+    const P = pts(s, W, H);
+    c.strokeStyle = c.fillStyle = INK; c.lineCap = c.lineJoin = 'round';
+    if (P.length === 1) { c.beginPath(); c.arc(P[0].x, P[0].y, P[0].w / 2, 0, 7); c.fill(); return; }
+    for (let i = 1; i < P.length; i++) seg(c, P, i);
+    const a = P[P.length - 2], b = P[P.length - 1], m = mid(a, b);
+    c.beginPath(); c.lineWidth = b.w; c.moveTo(m.x, m.y); c.lineTo(b.x, b.y); c.stroke();
+  }
+  function fit() {
+    const r = window.devicePixelRatio || 1, W = cv.offsetWidth, H = cv.offsetHeight;
+    if (!W || !H) return;
+    cv.width = Math.round(W * r); cv.height = Math.round(H * r);
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    strokes.forEach(s => drawStroke(ctx, s, W, H));
+  }
+  function add(e) {
+    const r = cv.getBoundingClientRect();
+    cur.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, p: e.pressure || 0.5, t: e.pointerType });
+    const W = cv.offsetWidth, H = cv.offsetHeight, P = pts(cur, W, H);
+    ctx.strokeStyle = ctx.fillStyle = INK; ctx.lineCap = ctx.lineJoin = 'round';
+    if (P.length > 1) seg(ctx, P, P.length - 1);
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen') penSeen = true;
+    else if (penSeen && e.pointerType === 'touch') return; // กันฝ่ามือขณะใช้ปากกา
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* บางเบราว์เซอร์ไม่รองรับ */ }
+    cur = []; strokes.push(cur); add(e); box.classList.add('has');
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur || (penSeen && e.pointerType === 'touch')) return;
+    e.preventDefault();
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (list.length ? list : [e]).forEach(add);
+  });
+  const end = () => {
+    if (cur && cur.length === 1) { const W = cv.offsetWidth, H = cv.offsetHeight; drawStroke(ctx, cur, W, H); }
+    cur = null;
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  ['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.preventDefault(), { passive: false })); // iOS: ไม่ให้หน้าเลื่อนขณะเซ็น
+  const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+  if (ro) ro.observe(cv); else window.addEventListener('resize', fit);
+  requestAnimationFrame(fit);
+  return {
+    clear() { strokes = []; cur = null; fit(); box.classList.remove('has'); },
+    empty() { return strokes.reduce((n, s) => n + s.length, 0) < 5; },
+    /** PNG พื้นโปร่งใส ตัดขอบให้พอดีลายเซ็น (ความละเอียด 3 เท่า) */
+    toPng() {
+      const W = cv.offsetWidth, H = cv.offsetHeight, S = 3, pad = 4;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      strokes.forEach(s => s.forEach(p => { x0 = Math.min(x0, p.x * W); y0 = Math.min(y0, p.y * H); x1 = Math.max(x1, p.x * W); y1 = Math.max(y1, p.y * H); }));
+      x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+      const oc = document.createElement('canvas');
+      oc.width = Math.ceil((x1 - x0) * S); oc.height = Math.ceil((y1 - y0) * S);
+      const o = oc.getContext('2d');
+      o.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
+      strokes.forEach(s => drawStroke(o, s, W, H));
+      return oc.toDataURL('image/png');
+    }
+  };
+}
+
 /* ================= utils ================= */
 // เปิดใน Apps Script ใช้ google.script.run / เปิดจากเว็บภายนอก (GitHub Pages) เรียกผ่าน JSON API
 const API_URL = 'https://script.google.com/macros/s/AKfycbw9UZoK7TZq_AmvIs53n-V0ZYUTwDafCm9-vEeLC1B7A0sxpv5xRx04t4gHRD_aGnvw/exec';
@@ -1480,6 +1836,11 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 function isoToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function thaiDate(iso) {
   const m = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const [y, mo, d] = iso.split('-').map(Number);
+  return `${d} ${m[mo - 1]} ${y + 543}`;
+}
+function thaiShortDate(iso) {
+  const m = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   const [y, mo, d] = iso.split('-').map(Number);
   return `${d} ${m[mo - 1]} ${y + 543}`;
 }
