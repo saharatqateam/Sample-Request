@@ -523,8 +523,79 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 #tabHist[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){.track li.now .dot{animation:none}}
 
+/* =====================================================================
+ * ความสม่ำเสมอ + Motion (ใช้ร่วมกันทั้งหน้าใบเบิก / ประวัติ)
+ * ===================================================================== */
+:root{--spring:cubic-bezier(.32,1.25,.5,1);--out:cubic-bezier(.22,1,.36,1);--page:1360px}
+/* ความกว้างเดียวกันทุกหน้า — แถบด้านบนไม่ขยับเมื่อสลับแท็บ */
+.nav-in,.wrap,body.wide .wrap,body.wide .nav-in{max-width:var(--page)}
+.nav-in{padding-left:clamp(14px,2.5vw,32px);padding-right:clamp(14px,2.5vw,32px)}
+.wrap,body.wide .wrap{padding-left:clamp(14px,2.5vw,32px);padding-right:clamp(14px,2.5vw,32px)}
+body.wide .wrap{padding-bottom:56px}
+#navTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* โฟกัส: ไม่มีกรอบดำเมื่อแตะ/คลิก แสดงเฉพาะเมื่อใช้คีย์บอร์ด */
+button:focus,a:focus{outline:none}
+button:focus-visible,a:focus-visible,.chip:focus-visible{outline:2.5px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+/* แท็บใบเบิก / ประวัติ: ป้ายจำนวนอยู่ในปุ่ม ไม่ทับตัวอักษร */
+.seg button{display:inline-flex;align-items:center;gap:6px;transition:background .3s var(--out),box-shadow .3s var(--out),color .3s}
+#tabHist[data-n]:not([data-n=""])::after{position:static;top:auto;right:auto;box-shadow:none;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;font-size:11px;animation:badge .4s var(--spring)}
+@keyframes badge{from{transform:scale(0)}}
+/* ปุ่ม: ยกขึ้นเล็กน้อยเมื่อชี้ (เมาส์) / ยุบเมื่อกด */
+.btn{transition:transform .25s var(--spring),box-shadow .25s var(--out),filter .2s,background .2s,color .2s}
+@media (hover:hover){.btn:not([disabled]):hover{transform:translateY(-1px)}.co:hover,.chip:hover{transform:translateY(-1px)}}
+.btn:active,.chip:active,.co:active,.icon-btn:active{transform:scale(.96)!important;transition-duration:.08s}
+.chip,.co,.icon-btn{transition:transform .25s var(--spring),background .25s var(--out),color .2s,box-shadow .25s var(--out)}
+.co .tick{transition:transform .35s var(--spring),opacity .2s}
+.co:not(.on) .tick{transform:scale(.4);opacity:0}
+/* เปลี่ยนหน้า */
+.view-in{animation:viewIn .45s var(--out) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root){animation:vtOut .18s ease-in both}
+::view-transition-new(root){animation:vtIn .38s var(--out) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+.hero>*{animation:viewIn .6s var(--out) both}
+.hero>*:nth-child(2){animation-delay:.05s}.hero>*:nth-child(3){animation-delay:.1s}
+/* การ์ดประวัติ: เข้าทีละใบ (เฉพาะตอนโหลด ไม่กระพริบตอนค้นหา) */
+.h-card{animation:none}
+.hist.enter .h-card{animation:cardIn .5s var(--out) both;animation-delay:calc(min(var(--i,0),12) * 35ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@media (hover:hover){.h-card{transition:transform .3s var(--out),box-shadow .3s var(--out)}.h-card:hover{transform:translateY(-2px);box-shadow:8px 10px 24px rgba(163,177,198,.45),-6px -6px 16px rgba(255,255,255,.9)}}
+.h-card.flash{animation:flash 1.2s var(--out)}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+/* โครงร่างระหว่างโหลด */
+.skel{border-radius:20px;height:250px;background:linear-gradient(100deg,rgba(255,255,255,.35) 30%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.35) 70%) 0 0/300% 100%,var(--field);animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-150% 0}}
+/* แถบขั้นตอน: เส้นเติมสีไหลไปตามขั้น */
+.track li::after{content:"";position:absolute;top:14px;right:50%;width:100%;height:3px;border-radius:2px;background:var(--ok);transform:scaleX(0);transform-origin:left;z-index:0}
+.track li:first-child::after{display:none}
+.track li.done::after,.track li.now::after,.track li.no::after{animation:fillx .55s var(--out) forwards;animation-delay:calc(var(--d,0) * 140ms)}
+.track li.done::before,.track li.now::before,.track li.no::before{background:#dfe3ea}
+.track.mini li::after{top:9px;height:2px}
+/* ในรายการประวัติ เส้นไหลเฉพาะตอนโหลดครั้งแรก (ค้นหา/กรองไม่ไหลซ้ำ) */
+.hist:not(.enter) .track li::after{animation:none;transform:scaleX(1)}
+.hist:not(.enter) .track li .dot svg{animation:none}
+.hist:not(.enter) .track li:not(.done):not(.now):not(.no)::after{transform:scaleX(0)}
+@keyframes fillx{to{transform:scaleX(1)}}
+.track .dot{transition:background .3s,color .3s,box-shadow .3s}
+.track li.done .dot svg,.track li.no .dot svg{animation:badge .4s var(--spring) both;animation-delay:calc(var(--d,0) * 140ms + .1s)}
+/* หน้าต่าง (sheet) */
+.scrim{transition:opacity .3s var(--out),backdrop-filter .3s}
+.scrim.open{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{transition:transform .5s var(--spring)}
+@media (max-width:640px){.sheet{transition:transform .45s var(--out)}}
+.sheet>*{animation:viewIn .4s var(--out) both}
+.sheet>*:nth-child(3){animation-delay:.03s}.sheet>*:nth-child(4){animation-delay:.06s}.sheet>*:nth-child(5){animation-delay:.09s}.sheet>*:nth-child(n+6){animation-delay:.12s}
+.done-icon{animation:pop .6s var(--spring)}
+.toast{transition:transform .5s var(--spring)}
+.mail-status{animation:viewIn .3s var(--out)}
+.item{animation:pop .4s var(--spring)}
+.hint-line{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}.track li::after{transform:scaleX(1)}}
+
 /* ---------- แจ้งเตือน (Web Push) ---------- */
 .nav-bell+.seg{margin-left:0}
+.nav-bell.hidden+.seg{margin-left:auto}
 .nav-bell{position:relative;margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:var(--bg,#e8ecf3);box-shadow:3px 3px 8px rgba(163,177,198,.55),-3px -3px 8px rgba(255,255,255,.9)}
 .nav-bell svg{width:20px;height:20px}
 .nav-bell i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#c7ccd6;box-shadow:0 0 0 2px #fff}
@@ -661,7 +732,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
             <h2>ส่งอีเมลขออนุมัติถึง</h2><span class="tag">ไม่บังคับ</span></div>
           <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
-            <div class="mail-note">ใบเบิกต้องให้ผู้จัดการทั่วไปเซ็นอนุมัติก่อน จึงส่งเข้ากลุ่ม LINE ได้</div></div>
+            <div class="mail-note">ส่งเข้ากลุ่ม LINE ได้หลังผู้จัดการเซ็นอนุมัติ</div></div>
         </section>
       </form>
 
@@ -678,7 +749,7 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
           <div class="f mail-f">
             <label>ส่งอีเมลขออนุมัติถึง <span class="opt">ไม่บังคับ</span></label>
             <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
-            <div class="mail-note">ใบเบิกต้องให้ผู้จัดการทั่วไปเซ็นอนุมัติก่อน จึงส่งเข้ากลุ่ม LINE ได้</div>
+            <div class="mail-note">ส่งเข้ากลุ่ม LINE ได้หลังผู้จัดการเซ็นอนุมัติ</div>
           </div>
           <div class="btn-col">
             <button class="btn btn-primary btn-send" data-act="submit" onclick="act('submit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>ส่งเข้าระบบ</button>
@@ -1281,7 +1352,7 @@ function tracker(done, rejected, mini) {
   const steps = ['ส่งเข้าระบบ', rejected ? 'ไม่อนุมัติ' : 'ผู้อนุมัติเซ็น', 'ส่ง LINE / อีเมล'];
   return `<ol class="track${mini ? ' mini' : ''}">${steps.map((s, i) => {
     const cls = rejected && i === 1 ? 'no' : i < done ? 'done' : i === done && !rejected ? 'now' : '';
-    return `<li class="${cls}"><span class="dot">${cls === 'done' ? ICON.check : cls === 'no' ? ICON.close : i + 1}</span><span class="lbl">${s}</span></li>`;
+    return `<li class="${cls}" style="--d:${i}"><span class="dot">${cls === 'done' ? ICON.check : cls === 'no' ? ICON.close : i + 1}</span><span class="lbl">${s}</span></li>`;
   }).join('')}</ol>`;
 }
 function stepOf(r) { return r.status === ST.APPROVED ? (r.forwarded ? 3 : 2) : 1; }
@@ -1514,31 +1585,55 @@ function downloadPdf(bytes, name) {
 }
 
 /* ================= history ================= */
+let CUR_TAB = 'form';
 function showTab(t) {
-  $('#viewForm').classList.toggle('hidden', t !== 'form');
-  $('#viewHist').classList.toggle('hidden', t !== 'hist');
-  $('#bar').classList.toggle('hidden', t !== 'form');
-  $('#tabForm').classList.toggle('on', t === 'form');
-  $('#tabHist').classList.toggle('on', t === 'hist');
-  document.body.classList.toggle('wide', t === 'hist');
-  window.scrollTo({ top: 0 });
-  if (t === 'hist') loadHistory();
+  if (t === CUR_TAB) { if (t === 'hist') loadHistory(); return; }
+  CUR_TAB = t;
+  let swapped = false;
+  const swap = () => {
+    if (swapped) return; swapped = true;
+    $('#viewForm').classList.toggle('hidden', t !== 'form');
+    $('#viewHist').classList.toggle('hidden', t !== 'hist');
+    $('#bar').classList.toggle('hidden', t !== 'form');
+    $('#tabForm').classList.toggle('on', t === 'form');
+    $('#tabHist').classList.toggle('on', t === 'hist');
+    document.body.classList.toggle('wide', t === 'hist');
+    window.scrollTo({ top: 0 });
+    if (t === 'hist') loadHistory();
+  };
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && !reduce && document.visibilityState === 'visible') {
+    document.startViewTransition(swap); // เปลี่ยนหน้าแบบนุ่มนวล
+    setTimeout(swap, 350); // กันกรณีเบราว์เซอร์ไม่วาดเฟรม (แท็บอยู่เบื้องหลัง) — สลับหน้าทันที
+  } else {
+    swap();
+    const v = t === 'hist' ? $('#viewHist') : $('#viewForm');
+    v.classList.remove('view-in'); void v.offsetWidth; v.classList.add('view-in');
+  }
 }
 
-let HIST_FILTER = '';
+let HIST_FILTER = '', HIST_REQ = null, HIST_SIG = '';
 function loadHistory() {
-  if (HISTORY.length) renderHistory(true); // แสดงข้อมูลล่าสุดในเครื่องทันที แล้วอัปเดตเบื้องหลัง
+  if (HISTORY.length) renderHistory(true, true); // แสดงข้อมูลล่าสุดในเครื่องทันที แล้วอัปเดตเบื้องหลัง
   else {
     $('#histSub').textContent = 'กำลังโหลด...';
-    $('#hist').innerHTML = '<div class="loading h-empty"><div class="spin"></div>กำลังโหลด...</div>';
+    $('#hist').className = 'hist';
+    $('#hist').innerHTML = '<div class="skel"></div>'.repeat(4);
   }
-  refreshHistory().catch(showErr);
+  refreshHistory().catch(e => { if ($('#histSub')) $('#histSub').textContent = 'โหลดไม่สำเร็จ — แตะรีเฟรช'; showErr(e); });
 }
+/** โหลดประวัติจากเซิร์ฟเวอร์ (เรียกซ้ำระหว่างโหลดจะใช้คำขอเดิม) — วาดใหม่เฉพาะเมื่อข้อมูลเปลี่ยน */
 function refreshHistory() {
-  return run('getHistory', 200).then(rows => {
+  if (HIST_REQ) return HIST_REQ;
+  HIST_REQ = run('getHistory', 200).then(rows => {
+    const changed = JSON.stringify(rows) !== JSON.stringify(HISTORY);
     setHistory(rows);
-    if (!$('#viewHist').classList.contains('hidden')) renderHistory();
-  });
+    if (!$('#viewHist').classList.contains('hidden')) {
+      const first = !!$('#hist .skel');
+      if (changed || first) renderHistory(false, first); else renderSub(false);
+    }
+  }).finally(() => { HIST_REQ = null; });
+  return HIST_REQ;
 }
 function setHistory(rows) {
   HISTORY = rows;
@@ -1551,7 +1646,18 @@ function updatePendingBadge() {
   const b = $('#tabHist'); if (b) b.dataset.n = n ? String(n) : '';
 }
 
-function renderHistory(stale) {
+function renderSub(stale, shown) {
+  const n = HISTORY.length, nPending = HISTORY.filter(r => r.status === ST.PENDING).length;
+  if (shown === undefined) shown = $('#hist').querySelectorAll('.h-card').length;
+  $('#histSub').textContent = (shown === n ? `ทั้งหมด ${n} ใบ` : `แสดง ${shown} จาก ${n} ใบ`)
+    + (nPending ? ` · รออนุมัติ ${nPending}` : '') + (stale ? ' · กำลังอัปเดต...' : '');
+}
+
+function renderHistory(stale, animate) {
+  if (!INIT) return;
+  const box = $('#hist');
+  box.className = 'hist' + (animate ? ' enter' : '');
+  if (animate) setTimeout(() => box.classList.remove('enter'), 1400);
   // ตัวกรองบริษัท
   const counts = {};
   HISTORY.forEach(r => { counts[r.company || ''] = (counts[r.company || ''] || 0) + 1; });
@@ -1568,10 +1674,9 @@ function renderHistory(stale) {
   const rows = HISTORY.filter(r =>
     (!HIST_FILTER || (HIST_FILTER === '__pending' ? r.status === ST.PENDING : HIST_FILTER === '__none' ? !r.company : r.company === HIST_FILTER)) &&
     (!q || [r.docNo, r.company, r.customer, r.requester, r.purpose].join(' ').toLowerCase().includes(q)));
-  $('#histSub').textContent = (rows.length === HISTORY.length ? `ทั้งหมด ${HISTORY.length} ใบ` : `แสดง ${rows.length} จาก ${HISTORY.length} ใบ`)
-    + (nPending ? ` · รออนุมัติ ${nPending}` : '') + (stale ? ' · กำลังอัปเดต...' : '');
+  renderSub(stale, rows.length);
 
-  $('#hist').innerHTML = rows.length ? rows.map(r => {
+  box.innerHTML = rows.length ? rows.map((r, i) => {
     const c = INIT.companies.find(x => x.name === r.company), logo = logoOf(c);
     const st = r.status || '';
     const cls = st === ST.APPROVED || /จัดส่ง|เสร็จ/.test(st) ? ' ok' : st === ST.REJECTED ? ' no' : '';
@@ -1580,7 +1685,7 @@ function renderHistory(stale) {
       ['ส่งต่อ', r.forwarded ? String(r.forwarded).split('\n').pop() : '']].filter(m => m[1]);
     const action = st === ST.PENDING ? `<button type="button" class="btn btn-primary h-act" data-approve="${esc(r.docNo)}">${ICON.pen}เซ็นอนุมัติ</button>`
       : st === ST.APPROVED ? `<button type="button" class="btn h-act h-send" data-send="${esc(r.docNo)}">${ICON.send}ส่งต่อ</button>` : '';
-    return `<article class="card h-card" style="--c:${c ? c.color : '#c7ccd6'}">
+    return `<article class="card h-card${r.docNo === FLASH_DOC ? ' flash' : ''}" data-doc-card="${esc(r.docNo)}" style="--c:${c ? c.color : '#c7ccd6'};--i:${i}">
       <div class="h-top">${logo ? `<img src="${logo}" alt="">` : '<div class="ph"></div>'}
         <div class="h-id"><b>${esc(r.docNo)}</b><span>${esc(r.docDate)}${c ? ' · ' + esc(c.prefix) : ''} · ${esc(r.count)} รายการ</span></div>
         ${st ? `<span class="status${cls}">${esc(st === ST.APPROVED && r.forwarded ? 'ส่งต่อแล้ว' : st)}</span>` : ''}</div>
@@ -1623,7 +1728,7 @@ document.addEventListener('click', e => {
     btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>กำลังลบ...';
     try {
       await run('deleteRequest', r.docNo, pin);
-      HISTORY = HISTORY.filter(x => x.docNo !== r.docNo);
+      setHistory(HISTORY.filter(x => x.docNo !== r.docNo));
       closeSheet(); renderHistory();
       toast('ลบ ' + r.docNo + ' แล้ว'); setTimeout(hideToast, 2500);
     } catch (err) {
@@ -1734,6 +1839,7 @@ async function doApprove() {
     const res = await run('approveRequest', APV.docNo, APV.pin, name, png, toBase64(bytes));
     Object.assign(APV, { bytes, url: res.url, approver: name });
     APV.req.status = ST.APPROVED;
+    flashCard(APV.docNo);
     const h = HISTORY.find(x => x.docNo === APV.docNo);
     if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; setHistory(HISTORY); renderHistory(); }
     openSend(APV.docNo, true);
@@ -1755,6 +1861,7 @@ async function doReject() {
   try {
     const reason = $('#rejReason').value.trim();
     await run('rejectRequest', APV.docNo, APV.pin, name, reason);
+    flashCard(APV.docNo);
     const h = HISTORY.find(x => x.docNo === APV.docNo);
     if (h) { h.status = ST.REJECTED; h.approver = name; h.reason = reason; setHistory(HISTORY); renderHistory(); }
     const no = APV.docNo;
@@ -1834,8 +1941,13 @@ function openSend(docNo, justApproved) {
   };
 }
 
+/** การ์ดที่เพิ่งเปลี่ยนสถานะ: กระพริบเขียวครั้งเดียว */
+let FLASH_DOC = '';
+function flashCard(docNo) { FLASH_DOC = docNo; setTimeout(() => { if (FLASH_DOC === docNo) FLASH_DOC = ''; }, 1500); }
+
 /** ขั้นที่ 3 เสร็จ (ส่ง LINE / อีเมลแล้ว) — อัปเดตแถบขั้นตอน + ประวัติ */
 function markForwarded(docNo) {
+  flashCard(docNo);
   if ($('#sendTrack')) $('#sendTrack').innerHTML = tracker(3);
   const h = HISTORY.find(x => x.docNo === docNo);
   if (h) { h.forwarded = h.forwarded || 'ส่งแล้ว'; setHistory(HISTORY); if (!$('#viewHist').classList.contains('hidden')) renderHistory(); }
