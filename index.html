@@ -700,8 +700,8 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:2.5px solid col
           <div class="fields">
             <div class="f full"><label>ค่าขนส่ง</label>
               <div class="chips" data-group="shippingFee"><button type="button" class="chip" data-v="รวมค่าขนส่ง">รวมค่าขนส่ง</button><button type="button" class="chip" data-v="ไม่รวมค่าขนส่ง">ไม่รวมค่าขนส่ง</button></div></div>
-            <div class="f full"><label>ส่งโดย</label>
-              <div class="chips" data-group="carrierSel"><button type="button" class="chip" data-v="FLASH">FLASH</button><button type="button" class="chip" data-v="KERRY">KERRY</button><button type="button" class="chip" data-v="IT">IT (ไอที ขนส่ง)</button><button type="button" class="chip" data-v="OTHER">ขนส่งอื่นๆ</button></div></div>
+            <div class="f full"><label>ส่งโดย / รับตัวอย่าง</label>
+              <div class="chips" data-group="carrierSel"><button type="button" class="chip" data-v="FLASH">FLASH</button><button type="button" class="chip" data-v="KERRY">KERRY</button><button type="button" class="chip" data-v="IT">IT (ไอที ขนส่ง)</button><button type="button" class="chip" data-v="OTHER">ขนส่งอื่นๆ</button><button type="button" class="chip" data-v="PICKUP_WH">รับตัวอย่างเองที่คลังสินค้า</button><button type="button" class="chip" data-v="PICKUP_OFFICE">รับตัวอย่างเอง / จัดส่งออฟฟิศ</button></div></div>
             <div class="f full hidden" id="otherWrap"><label>ระบุขนส่งอื่นๆ</label><input class="in" name="carrierOther"></div>
             <div class="f"><label>ชำระโดย</label><input class="in" name="paidBy" placeholder="ต้นทาง / ปลายทาง"></div>
             <div class="f"><label>เลขที่ส่ง-TAG</label><input class="in" name="trackingNo"></div>
@@ -1193,6 +1193,9 @@ function updateMoreBadges() {
 }
 
 /* ================= collect / validate ================= */
+// วิธีส่ง/รับตัวอย่าง — ตัวเลือกที่ไม่มีช่องในฟอร์ม PDF จะติ๊ก "อื่นๆ" แล้วเขียนข้อความสั้น (pdf)
+const CARRIER_LABEL = { IT: 'IT (ไอที ขนส่ง)', PICKUP_WH: 'รับตัวอย่างเองที่คลังสินค้า', PICKUP_OFFICE: 'รับตัวอย่างเอง / จัดส่งออฟฟิศ' };
+const CARRIER_PDF = { PICKUP_WH: 'รับเองที่คลังสินค้า', PICKUP_OFFICE: 'รับเอง / ส่งออฟฟิศ' };
 function chip(g) { const b = document.querySelector(`.chips[data-group="${g}"] .chip.on`); return b ? b.dataset.v : ''; }
 
 function collect() {
@@ -1210,7 +1213,7 @@ function collect() {
     shipContact: diff ? g('shipContact') : [g('customerName'), g('customerPhone')].filter(Boolean).join(' / '),
     shippingFee: chip('shippingFee'), paidBy: g('paidBy'),
     carrierSel: sel,
-    carrier: sel === 'OTHER' ? 'อื่นๆ: ' + g('carrierOther') : (sel === 'IT' ? 'IT (ไอที ขนส่ง)' : sel),
+    carrier: sel === 'OTHER' ? 'อื่นๆ: ' + g('carrierOther') : (CARRIER_LABEL[sel] || sel),
     carrierOther: g('carrierOther'),
     trackingNo: g('trackingNo'), details: g('details'), note: g('note'),
     approver: g('approver'), preparer: g('preparer'), issuer: g('issuer'),
@@ -1526,6 +1529,7 @@ async function buildPdf(d, docNo, sign) {
   if (L.check[d.carrierSel]) tick(L.check[d.carrierSel]);
   text(d.paidBy, L.paidBy);
   if (d.carrierSel === 'OTHER') text(d.carrierOther, L.carrierOther);
+  if (CARRIER_PDF[d.carrierSel]) { tick(L.check.OTHER); text(CARRIER_PDF[d.carrierSel], L.carrierOther); }
   const trk = wrap(d.trackingNo, L.tracking1.w, L.size);
   text(trk[0], L.tracking1);
   text(trk.slice(1).join(' '), L.tracking2);
