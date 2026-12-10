@@ -470,6 +470,16 @@ details.more>summary:hover{background:rgba(255,255,255,.35)}
 .apv-sum span{color:var(--muted);font-size:14px}
 .apv-paper{max-height:44vh;overflow:auto}
 .apv-form{display:grid;gap:14px;margin-top:16px}
+.apv-edit-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.apv-edit-btn{margin-left:auto;padding:9px 16px;font-size:15px}
+.apv-edit-btn svg,.apv-edited svg{width:16px;height:16px}
+.apv-edited{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#fff4e5;color:#b25e00;font-size:13px;font-weight:600;animation:pop .35s var(--ease)}
+.apv-edited.hidden{display:none}
+.apv-items{animation:pop .35s var(--ease)}
+.apv-items-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:16px}
+.apv-items-h span{color:var(--muted);font-size:14px}
+.apv-items .item{background:rgba(255,255,255,.7)}
+.apv-add{width:100%;margin-top:2px}
 .sig{position:relative;height:200px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae3,inset 3px 3px 8px rgba(0,0,0,.05);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .sig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .sig-ph{position:absolute;left:0;right:0;top:40%;text-align:center;color:#b8bfcc;font-size:18px;pointer-events:none}
@@ -1810,8 +1820,13 @@ async function showApproveForm() {
     <div class="apv-sum">${c ? `<img src="${logoOf(c)}" alt="">` : ''}
       <div><b>${esc(d.requesterName || '-')}</b>${d.requesterDept ? ' · ' + esc(d.requesterDept) : ''}<br>
       <span>${esc(d.purpose || 'ไม่ระบุวัตถุประสงค์')} · ${d.items.length} รายการ</span></div></div>
+    <div class="apv-edit-bar" id="apvEditBar">
+      <span class="apv-edited hidden" id="apvEdited">${ICON.pen}แก้ไขรายการแล้ว</span>
+      <button type="button" class="btn btn-tint apv-edit-btn" id="btnEditItems">${ICON.pen}แก้ไขรายการ</button>
+    </div>
     <div class="paper apv-paper" id="paper"><div class="loading"><div class="spin"></div>กำลังจัดหน้า...</div></div>
-    <div class="apv-form">
+    <div class="apv-items hidden" id="apvItems"></div>
+    <div class="apv-form" id="apvForm">
       <div class="f"><label>ชื่อผู้อนุมัติ <b>*</b></label><input class="in" id="apvName" autocomplete="off" placeholder="ชื่อ - นามสกุล"></div>
       <div class="f"><label>ลายเซ็น <b>*</b> <span class="opt">ใช้นิ้ว ปากกา iPad / Tablet หรือเมาส์</span></label>
         <div class="sig" id="sigBox"><canvas id="sigPad"></canvas><span class="sig-ph">เซ็นชื่อที่นี่</span><span class="sig-line"></span>
@@ -1828,11 +1843,135 @@ async function showApproveForm() {
   $('#sigClear').onclick = () => SIG.clear();
   $('#btnApprove').onclick = doApprove;
   $('#btnReject').onclick = doReject;
+  $('#btnEditItems').onclick = openItemEditor;
+  APV.edited = false;
+  await renderApvPaper();
+}
+
+async function renderApvPaper() {
+  const r = APV.req, paper = $('#paper');
+  if (!paper) return;
+  paper.innerHTML = '<div class="loading"><div class="spin"></div>กำลังจัดหน้า...</div>';
   try {
-    const bytes = await buildPdf(d, r.docNo);
+    const bytes = await buildPdf(r.data, r.docNo);
     const imgs = await renderImages(bytes, 2);
     if ($('#paper')) $('#paper').innerHTML = imgs.map((s, i) => `<img src="${s}" alt="หน้า ${i + 1}">`).join('');
   } catch (err) { if ($('#paper')) $('#paper').innerHTML = '<div class="loading">แสดงตัวอย่างไม่ได้: ' + esc(errMsg(err)) + '</div>'; }
+}
+
+/* ---------- ผู้อนุมัติแก้ไขรายการสินค้าก่อนเซ็น (ต้องผ่าน PIN ผู้อนุมัติแล้วเท่านั้น) ---------- */
+function apvItemHtml(it) {
+  const t = it.type === 'ไบโอ' ? 'ไบโอ' : 'เมล็ดพันธุ์';
+  const v = k => esc(it[k] == null ? '' : String(it[k]));
+  return `<div class="item">
+    <div class="item-h"><span class="num"></span>
+      <div class="type"><button type="button" class="${t === 'เมล็ดพันธุ์' ? 'on' : ''}" data-v="เมล็ดพันธุ์">เมล็ดพันธุ์</button><button type="button" class="${t === 'ไบโอ' ? 'on' : ''}" data-v="ไบโอ">สินค้าไบโอ</button></div>
+      <input type="hidden" data-f="type" value="${t}">
+      <button type="button" class="icon-btn" data-del title="ลบรายการ">${ICON.trash}</button>
+    </div>
+    <div class="fields">
+      <div class="f c-code"><label>รหัสสินค้า</label><input class="in" data-f="code" list="dlProducts" value="${v('code')}" placeholder="ค้นหารหัส"></div>
+      <div class="f c-name"><label>ชื่อสินค้า / ชนิด / พันธุ์ <b>*</b></label><input class="in name-in" data-f="name" value="${v('name')}"></div>
+      <div class="f c-lot"><label>Lot no.</label><input class="in" data-f="lot" value="${it.lot === '-' ? '' : v('lot')}" placeholder="ไม่ระบุ = -"></div>
+      <div class="f c-qty"><label>จำนวน <b>*</b></label>
+        <div class="stepper"><button type="button" data-step="-1">−</button><input class="in" data-f="qty" type="number" inputmode="decimal" min="0" step="any" value="${v('qty')}"><button type="button" data-step="1">+</button></div></div>
+      <div class="f c-unit"><label>หน่วย <b>*</b></label><input class="in" data-f="unit" list="${t === 'ไบโอ' ? 'dlUnitBio' : 'dlUnitSeed'}" value="${v('unit')}"></div>
+      <div class="f c-size"><label>ปริมาณต่อหน่วย <b>*</b></label><div class="pair"><input class="in" data-f="size" type="number" inputmode="decimal" min="0" step="any" value="${v('size')}"><input class="in" data-f="sizeUnit" list="dlSizeUnit" value="${v('sizeUnit')}" placeholder="กรัม"></div></div>
+      <div class="f c-remark"><label>หมายเหตุ</label><input class="in" data-f="remark" value="${v('remark')}" placeholder="ไม่บังคับ"></div>
+    </div>
+    <div class="pill hidden"></div></div>`;
+}
+
+function openItemEditor() {
+  const box = $('#apvItems');
+  box.innerHTML = `<div class="apv-items-h"><b>แก้ไขรายการสินค้า</b><span id="apvItemCount"></span></div>
+    <div id="apvItemList">${APV.req.data.items.map(apvItemHtml).join('')}</div>
+    <button type="button" class="btn btn-tint apv-add" id="apvAdd">+ เพิ่มรายการ</button>
+    <div class="err-line" id="apvItemErr"></div>
+    <div class="actions"><button type="button" class="btn btn-tint" id="apvItemCancel">ยกเลิก</button><button type="button" class="btn btn-primary" id="apvItemDone">${ICON.check}บันทึกรายการ</button></div>`;
+  const list = $('#apvItemList');
+  const renum = () => {
+    const items = [...list.children];
+    items.forEach((d, i) => { d.querySelector('.num').textContent = i + 1; updateTotal(d); });
+    $('#apvItemCount').textContent = items.length + ' รายการ';
+    $('#apvAdd').disabled = items.length >= (INIT ? INIT.maxItems : 80);
+  };
+  list.onclick = e => {
+    const div = e.target.closest('.item'); if (!div) return;
+    const tb = e.target.closest('.type button');
+    if (tb) {
+      div.querySelector('[data-f=type]').value = tb.dataset.v;
+      div.querySelectorAll('.type button').forEach(b => b.classList.toggle('on', b === tb));
+      div.querySelector('[data-f=unit]').setAttribute('list', tb.dataset.v === 'ไบโอ' ? 'dlUnitBio' : 'dlUnitSeed');
+      return;
+    }
+    const st = e.target.closest('[data-step]');
+    if (st) {
+      const q = div.querySelector('[data-f=qty]');
+      q.value = Math.max(0, (parseFloat(q.value) || 0) + Number(st.dataset.step)) || '';
+      return updateTotal(div);
+    }
+    if (e.target.closest('[data-del]')) {
+      if (list.children.length <= 1) { $('#apvItemErr').textContent = 'ใบเบิกต้องมีอย่างน้อย 1 รายการ'; return; }
+      div.style.transition = 'opacity .2s, transform .2s'; div.style.opacity = 0; div.style.transform = 'scale(.97)';
+      setTimeout(() => { div.remove(); renum(); }, 200);
+    }
+  };
+  list.oninput = e => { const div = e.target.closest('.item'); if (div) { updateTotal(div); e.target.classList.remove('invalid'); const f = e.target.closest('.f'); if (f) f.classList.remove('invalid'); } };
+  list.onchange = e => { // เลือกรหัสสินค้า → เติมข้อมูลจากรายการสินค้า
+    if (e.target.dataset.f !== 'code') return;
+    const div = e.target.closest('.item'), key = e.target.value.trim();
+    const p = (INIT.products || []).find(x => (x.code || x.name) === key); if (!p) return;
+    const q = f => div.querySelector(`[data-f=${f}]`);
+    q('code').value = p.code; q('name').value = p.name; if (p.lot) q('lot').value = p.lot;
+    ['unit', 'size', 'sizeUnit'].forEach(f => { if (p[f]) q(f).value = p[f]; });
+    if (p.type) { const t = /ไบโอ|bio/i.test(p.type) ? 'ไบโอ' : 'เมล็ดพันธุ์'; div.querySelector(`.type button[data-v="${t}"]`).click(); }
+    updateTotal(div);
+  };
+  $('#apvAdd').onclick = () => {
+    list.insertAdjacentHTML('beforeend', apvItemHtml({ type: 'เมล็ดพันธุ์' }));
+    renum();
+    const div = list.lastElementChild;
+    div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    div.querySelector('[data-f=name]').focus({ preventScroll: true });
+  };
+  $('#apvItemCancel').onclick = () => closeItemEditor();
+  $('#apvItemDone').onclick = () => {
+    let msg = '', first = null;
+    const items = [...list.children].map((div, i) => {
+      const it = readItem(div);
+      [['name', 'ชื่อสินค้า'], ['qty', 'จำนวน'], ['unit', 'หน่วย'], ['size', 'ปริมาณต่อหน่วย'], ['sizeUnit', 'หน่วยของปริมาณ (เช่น กรัม)']].forEach(([f, label]) => {
+        const el = div.querySelector(`[data-f=${f}]`);
+        const bad = (f === 'qty' || f === 'size') ? !(parseFloat(it[f]) > 0) : !it[f];
+        (f === 'size' || f === 'sizeUnit' ? el : el.closest('.f')).classList.toggle('invalid', bad);
+        if (bad && !first) { first = el; msg = `รายการที่ ${i + 1}: กรุณากรอก${label}`; }
+      });
+      return { ...it, lot: it.lot || '-' };
+    });
+    if (first) { $('#apvItemErr').textContent = msg; first.focus(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const changed = JSON.stringify(items.map(apvItemKey)) !== JSON.stringify(APV.req.data.items.map(apvItemKey));
+    if (changed) { APV.req.data = { ...APV.req.data, items }; APV.edited = true; }
+    closeItemEditor(changed);
+    if (changed) { renderApvPaper(); toast('อัปเดตรายการในใบเบิกแล้ว'); setTimeout(hideToast, 2200); }
+  };
+  renum();
+  ['#paper', '#apvForm', '#apvEditBar'].forEach(s => $(s).classList.add('hidden'));
+  $('#btnApprove').disabled = $('#btnReject').disabled = true;
+  box.classList.remove('hidden');
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function apvItemKey(it) {
+  return ['type', 'code', 'name', 'lot', 'qty', 'unit', 'size', 'sizeUnit', 'remark'].map(k => String(it[k] == null ? '' : it[k]).trim());
+}
+function closeItemEditor() {
+  const box = $('#apvItems');
+  box.classList.add('hidden'); box.innerHTML = '';
+  ['#paper', '#apvForm', '#apvEditBar'].forEach(s => $(s).classList.remove('hidden'));
+  $('#btnApprove').disabled = $('#btnReject').disabled = false;
+  $('#apvEdited').classList.toggle('hidden', !APV.edited);
+  const sum = document.querySelector('.apv-sum span');
+  if (sum) sum.textContent = (APV.req.data.purpose || 'ไม่ระบุวัตถุประสงค์') + ' · ' + APV.req.data.items.length + ' รายการ';
+  $('#paper').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function doApprove() {
@@ -1845,12 +1984,12 @@ async function doApprove() {
     const png = SIG.toPng().split(',')[1];
     const d = { ...APV.req.data, approver: name };
     const bytes = await buildPdf(d, APV.docNo, { png: fromBase64(png), date: isoToday() });
-    const res = await run('approveRequest', APV.docNo, APV.pin, name, png, toBase64(bytes));
+    const res = await run('approveRequest', APV.docNo, APV.pin, name, png, toBase64(bytes), APV.edited ? d.items : null);
     Object.assign(APV, { bytes, url: res.url, approver: name, fileEmail: res.fileEmail || '' });
     APV.req.status = ST.APPROVED;
     flashCard(APV.docNo);
     const h = HISTORY.find(x => x.docNo === APV.docNo);
-    if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; setHistory(HISTORY); renderHistory(); }
+    if (h) { h.status = ST.APPROVED; h.approver = name; h.pdf = res.url; h.count = d.items.length; setHistory(HISTORY); renderHistory(); }
     openSend(APV.docNo, true);
   } catch (e) {
     err.textContent = errMsg(e);
