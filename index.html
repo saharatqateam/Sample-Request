@@ -745,9 +745,9 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:2.5px solid col
         <section class="card compact mobile-only">
           <div class="card-h"><span class="step">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-            <h2>ส่งอีเมลขออนุมัติถึง</h2><span class="tag">ไม่บังคับ</span></div>
-          <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
-            <div class="mail-note">ส่งเข้ากลุ่ม LINE ได้หลังผู้จัดการเซ็นอนุมัติ</div></div>
+            <h2>รับไฟล์ใบเบิกทางอีเมล</h2><span class="tag">ไม่บังคับ</span></div>
+          <div class="f mail-f"><input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="อีเมลของคุณ หรือผู้ที่ต้องการรับไฟล์">
+            <div class="mail-note">ระบบส่งไฟล์ใบเบิก PDF ที่ผู้จัดการเซ็นอนุมัติแล้วไปที่อีเมลนี้ให้อัตโนมัติ</div></div>
         </section>
       </form>
 
@@ -762,9 +762,9 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:2.5px solid col
             <div><b id="stBio">0</b>ไบโอ</div>
           </div>
           <div class="f mail-f">
-            <label>ส่งอีเมลขออนุมัติถึง <span class="opt">ไม่บังคับ</span></label>
-            <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="เช่น อีเมลผู้จัดการทั่วไป">
-            <div class="mail-note">ส่งเข้ากลุ่ม LINE ได้หลังผู้จัดการเซ็นอนุมัติ</div>
+            <label>รับไฟล์ใบเบิกทางอีเมล <span class="opt">ไม่บังคับ</span></label>
+            <input class="in extra-email" type="email" inputmode="email" autocomplete="off" placeholder="อีเมลของคุณ หรือผู้ที่ต้องการรับไฟล์">
+            <div class="mail-note">ระบบส่งไฟล์ใบเบิก PDF ที่ผู้จัดการเซ็นอนุมัติแล้วไปที่อีเมลนี้ให้อัตโนมัติ</div>
           </div>
           <div class="btn-col">
             <button class="btn btn-preview" data-act="preview" onclick="act('preview')">
@@ -1262,7 +1262,7 @@ function validate() {
   document.querySelectorAll('.mail-f').forEach(f => f.classList.toggle('invalid', badEm));
   if (badEm && !first) {
     first = [...document.querySelectorAll('.extra-email')].find(i => i.offsetParent !== null);
-    msg = 'อีเมลที่ส่งเพิ่มไม่ถูกต้อง';
+    msg = 'อีเมลรับไฟล์ใบเบิกไม่ถูกต้อง';
   }
   if (first) {
     (first.closest('.item') || first).scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1354,7 +1354,7 @@ function openDone(rec, kind) {
     ${tracker(1)}
     <div class="notify-list">
       <div class="mail-status" id="notifyStatus">${SPIN}<span>กำลังแจ้งเตือนทุกคนให้ผู้อนุมัติเข้ามาเซ็น...</span></div>
-      ${rec.extra ? `<div class="mail-status" id="mailStatus">${SPIN}<span>กำลังส่งอีเมลขออนุมัติถึง ${esc(rec.extra)}...</span></div>` : ''}
+      ${rec.extra ? `<div class="mail-status ok">${ICON.mail}<span>เมื่ออนุมัติแล้ว จะส่งไฟล์ใบเบิก PDF ไปที่ ${esc(rec.extra)}</span></div>` : ''}
     </div>
     <div class="actions">
       <button class="btn btn-primary full" onclick="newForm()">สร้างใบเบิกใหม่</button>
@@ -1363,11 +1363,9 @@ function openDone(rec, kind) {
     </div>`);
   rec.upload.then(s => {
     setStatus($('#notifyStatus'), 'ok', 'แจ้งเตือนทุกคนแล้ว · รอผู้อนุมัติเซ็น');
-    if (rec.extra) showMailStatus(s, rec.extra);
     refreshHistory();
   }).catch(err => {
     setStatus($('#notifyStatus'), 'err', 'เก็บไฟล์ / แจ้งเตือนไม่สำเร็จ: ' + errMsg(err));
-    if (rec.extra) showMailStatus({ emailed: false, emailError: 'ยังไม่ได้ส่ง เพราะเก็บไฟล์ไม่สำเร็จ' }, rec.extra);
   });
 }
 
@@ -1380,20 +1378,6 @@ function tracker(done, rejected, mini) {
   }).join('')}</ol>`;
 }
 function stepOf(r) { return r.status === ST.APPROVED ? (r.forwarded ? 3 : 2) : 1; }
-
-/** แสดงผลการส่งอีเมล เฉพาะอีเมลที่ผู้เบิกกรอกเอง (ในหน้าต่างผลลัพธ์ + แจ้งเตือนด้านบน) */
-function showMailStatus(s, extra) {
-  const el = $('#mailStatus');
-  const ok = s && s.emailed && (s.emailTo || []).includes(extra);
-  const msg = ok ? 'ส่งอีเมลขออนุมัติถึง ' + extra + ' แล้ว'
-    : 'ส่งอีเมลขออนุมัติถึง ' + extra + ' ไม่สำเร็จ' + (s && s.emailError ? ' — ' + s.emailError : '');
-  if (el) {
-    el.className = 'mail-status ' + (ok ? 'ok' : 'err');
-    el.innerHTML = (ok ? ICON.check : ICON.close) + '<span>' + esc(msg) + '</span>';
-  }
-  toast(ok ? '📧 ' + msg : msg, !ok);
-  if (ok) setTimeout(hideToast, 3500);
-}
 
 function newForm() {
   closeSheet();
@@ -1862,7 +1846,7 @@ async function doApprove() {
     const d = { ...APV.req.data, approver: name };
     const bytes = await buildPdf(d, APV.docNo, { png: fromBase64(png), date: isoToday() });
     const res = await run('approveRequest', APV.docNo, APV.pin, name, png, toBase64(bytes));
-    Object.assign(APV, { bytes, url: res.url, approver: name });
+    Object.assign(APV, { bytes, url: res.url, approver: name, fileEmail: res.fileEmail || '' });
     APV.req.status = ST.APPROVED;
     flashCard(APV.docNo);
     const h = HISTORY.find(x => x.docNo === APV.docNo);
@@ -1904,7 +1888,8 @@ function openSend(docNo, justApproved) {
   const pdf = APV.url || h.pdf, by = APV.approver || (APV.req && APV.req.approver) || h.approver || '';
   openSheet(`<div class="sheet-h">${justApproved ? '' : `<h3>ส่งต่อ ${esc(docNo)}</h3>`}<button class="close" onclick="closeSheet()">${ICON.close}</button></div>
     ${justApproved ? `<div class="done-icon">${ICON.check}</div><div class="docno">${esc(docNo)}</div>
-      <p class="done-sub">อนุมัติแล้ว · ขั้นสุดท้าย ส่งใบเบิกที่เซ็นแล้วเข้ากลุ่ม LINE หรืออีเมล</p>`
+      <p class="done-sub">อนุมัติแล้ว · ขั้นสุดท้าย ส่งใบเบิกที่เซ็นแล้วเข้ากลุ่ม LINE หรืออีเมล</p>
+      ${APV.fileEmail ? `<div class="mail-status ok">${ICON.mail}<span>ส่งไฟล์ใบเบิกไปที่ ${esc(APV.fileEmail)} แล้ว</span></div>` : ''}`
       : `<p class="apv-lead">${by ? 'อนุมัติโดย ' + esc(by) + ' · ' : ''}ส่งใบเบิกฉบับที่เซ็นแล้ว</p>`}
     <div id="sendTrack">${tracker(h.forwarded ? 3 : 2)}</div>
     ${APV.pin ? '' : pinField('sendPin', 'PIN ผู้อนุมัติ')}
